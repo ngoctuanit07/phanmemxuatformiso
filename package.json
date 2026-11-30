@@ -13,7 +13,9 @@
     "db:seed:fqc": "node scripts/seed-fqc-forms.js",
     "test:schema": "node scripts/test-user-permissions-schema.js",
     "test:scripts": "node scripts/test-scripts-regression.js",
-    "test:fill-print": "node scripts/test-fill-save-print-regression.js"
+    "test:fill-print": "node scripts/test-fill-save-print-regression.js",
+    "test:no-suffix": "node scripts/test-no-suffix-regression.js",
+    "test:excel-kcs": "node scripts/test-excel-kcs-mix.js"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",

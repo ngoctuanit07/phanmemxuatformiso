@@ -206,8 +206,64 @@
       ],
       "test_results": "node scripts/test-fill-save-print-regression.js => 5 PASS, 0 FAIL; npm run build => exit 0 (21/21 static pages)",
       "next_action": "Tiếp tục REDESIGN-005 (Mobile sidebar drawer trên <768px, keyboard-navigable)"
+    },
+    {
+      "id": "BUGFIX-005",
+      "title": "Fix: Bỏ hậu tố /PQCCPVA khỏi Số phiếu (No.) trên tất cả template ISO và thường quy",
+      "status": "done",
+      "created": "2026-11-25",
+      "completed": "2026-11-25",
+      "root_cause": "Hậu tố '/PQCCPVA' bị gắn cứng ở 4 lớp cho các template FQC-012-01-7RP, FQC-005-02-14STD, FQC-005-V2-ASFV: (1) components/FqcTestingForm.js (noSuffix: '/PQCCPVA' hiển thị input-group-text bên cạnh ô Số phiếu); (2) scripts/seed-fqc-forms.js và DB templates.fields_schema ('Số phiếu (No. .../PQCCPVA)'); (3) 3 file .print.html và 3 file .docx trong public/uploads/templates/; (4) bộ lọc cũ trong app/fill/page.js, lib/docx-engine.js, scripts/migrate-department-no.js chỉ strip '/PQCCPDT' mà chưa strip '/PQCCPVA'.",
+      "completed_steps": [
+        "Truy dấu toàn bộ codebase, .print.html, .docx XML, DB MySQL và Graphify cho FqcTestingForm",
+        "Xóa noSuffix: '/PQCCPVA' và bổ sung guard trong components/FqcTestingForm.js",
+        "Mở rộng regex strip '/PQCCP(DT|VA)' trong app/fill/page.js, lib/docx-engine.js, scripts/migrate-department-no.js",
+        "Xóa '/PQCCPVA' khỏi scripts/seed-fqc-forms.js, 3 file .print.html và 3 file .docx",
+        "Chạy node scripts/migrate-department-no.js làm sạch fields_schema trong DB MySQL",
+        "Thêm regression test scripts/test-no-suffix-regression.js (6/6 PASS) và script test:no-suffix trong package.json",
+        "Chạy test:no-suffix, test:fill-print, test:scripts, npm run build (21/21 static pages) và graphify update ."
+      ],
+      "touched_files": [
+        "components/FqcTestingForm.js",
+        "app/fill/page.js",
+        "lib/docx-engine.js",
+        "scripts/seed-fqc-forms.js",
+        "scripts/migrate-department-no.js",
+        "public/uploads/templates/fqc_005_02_14std.print.html",
+        "public/uploads/templates/fqc_005_v2_asfv.print.html",
+        "public/uploads/templates/fqc_012_01_7rp.print.html",
+        "public/uploads/templates/fqc_005_02_14std.docx",
+        "public/uploads/templates/fqc_005_v2_asfv.docx",
+        "public/uploads/templates/fqc_012_01_7rp.docx",
+        "scripts/test-no-suffix-regression.js",
+        "package.json"
+      ],
+      "test_results": "node scripts/test-no-suffix-regression.js => 6 PASS, 0 FAIL; node scripts/test-fill-save-print-regression.js => 5 PASS, 0 FAIL; node scripts/test-scripts-regression.js => 16 PASS, 0 FAIL; npm run build => exit 0 (21/21 static pages); graphify update . => 379 nodes, 881 edges",
+      "next_action": "Tiếp tục REDESIGN-005 (Mobile sidebar drawer trên <768px, keyboard-navigable)"
+    },
+    {
+      "id": "FEATURE-001",
+      "title": "Thêm combobox tải file Excel (sheet KCS MIX) tự động điền Fam/Hex cho Test 1, Test 2, Test 3 tại template thường quy",
+      "status": "done",
+      "created": "2026-11-25",
+      "completed": "2026-11-25",
+      "completed_steps": [
+        "Xác định phạm vi: các template thường quy có Test 1, Test 2, Test 3 với kênh Fam và Hex trong components/FqcTestingForm.js (FQC-005-V2-ASFV)",
+        "Tạo lib/excel-kcs-mix.js dùng PizZip đọc sheet KCS MIX và ánh xạ Fam 1+/Hex 1+ -> Test 1, Fam 2+/Hex 2+ -> Test 2, Fam 3+/Hex 3+ -> Test 3",
+        "Thêm cụm tải file Excel (.xlsx/.xlsm) và combobox chọn dòng dữ liệu KCS MIX vào components/FqcTestingForm.js (tự động điền dòng đầu và cập nhật khi đổi lựa chọn)",
+        "Thêm unit/regression test scripts/test-excel-kcs-mix.js (6/6 PASS) và script test:excel-kcs trong package.json",
+        "Chạy test:excel-kcs, test:no-suffix, test:fill-print và npm run build (exit 0, 21/21 static pages)"
+      ],
+      "touched_files": [
+        "lib/excel-kcs-mix.js",
+        "components/FqcTestingForm.js",
+        "scripts/test-excel-kcs-mix.js",
+        "package.json"
+      ],
+      "test_results": "node scripts/test-excel-kcs-mix.js => 6 PASS, 0 FAIL; node scripts/test-no-suffix-regression.js => 6 PASS, 0 FAIL; node scripts/test-fill-save-print-regression.js => 5 PASS, 0 FAIL; npm run build => exit 0 (21/21 static pages)",
+      "next_action": "Tiếp tục REDESIGN-005 (Mobile sidebar drawer trên <768px, keyboard-navigable)"
     }
   ],
-  "last_updated_utc": "2026-11-25T03:25:30Z",
+  "last_updated_utc": "2026-11-25T04:14:00Z",
   "notes": "DB có đủ 11 bảng. REDESIGN-001..004 đã hoàn thành và build pass (21/21). Live browser Visual QA chưa chạy."
 }

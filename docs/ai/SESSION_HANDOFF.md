@@ -1,23 +1,25 @@
 # Session Handoff
 
 - **Project:** phanmemxuatformiso (Next.js 14.2.35, MySQL, Bootstrap 5)
-- **Branch / git commit:** `main` (`384a72e` + uncommitted changes: BUGFIX-001/002/003/004, REDESIGN-001..004)
-- **Active task ID:** none (`BUGFIX-004` DONE; next pending in UI roadmap: `REDESIGN-005`)
-- **Current status:** Đã xóa button lưu CSDL dư thừa trong `app/fill/page.js`; `LƯU & IN RA MÁY IN LOCAL` lưu DB rồi in local đúng yêu cầu.
+- **Branch / git commit:** `main` (`384a72e` + uncommitted changes: BUGFIX-001..005, REDESIGN-001..004, FEATURE-001)
+- **Active task ID:** none (`FEATURE-001` DONE; next pending in UI roadmap: `REDESIGN-005`)
+- **Current status:** Đã thêm tính năng tải file Excel (`.xlsx`/`.xlsm`) đọc sheet `KCS MIX` và combobox chọn dòng dữ liệu để tự động điền `Fam` và `Hex` cho `Test 1`, `Test 2`, `Test 3` tại template thường quy (`FQC-005-V2-ASFV`).
 
 ## Verified completed work
 
-### BUGFIX-004 — Bỏ button lưu CSDL dư thừa trong `Thao Tác & Kết Nối Máy In Local`
-- `app/fill/page.js` (dùng chung cho cả template ISO và thường quy qua `TemplateList` -> `/fill/[templateId]` -> `/fill?template_id=...`): xóa nút phụ `Lưu Dữ Liệu Vào Cơ Sở Dữ Liệu` / `Lưu Cập Nhật Vào CSDL` (`onClick={() => saveFormRecord(false)}`).
-- Giữ nguyên nút chính `LƯU & IN RA MÁY IN LOCAL` (`handleSaveAndPrint(false)`), thực hiện `await saveFormRecord(false)` lưu vào MySQL rồi gửi lệnh in local qua `printIframeRef` (`/api/records/${recordId}/print`).
-- `scripts/test-fill-save-print-regression.js` & `package.json` (`test:fill-print`): thêm regression test xác minh luồng và cấu trúc nút bấm.
+### FEATURE-001 — Combobox tải Excel (sheet `KCS MIX`) điền Fam/Hex Test 1–3 tại template thường quy
+- `lib/excel-kcs-mix.js`: parser `.xlsx`/`.xlsm` dùng `PizZip` (hỗ trợ `sharedStrings`, `inlineStr`, numeric, sparse columns), đọc sheet `KCS MIX` và ánh xạ `Fam 1+`/`Hex 1+` → `cd_test1_fam_ket_qua`/`cd_test1_hex_ket_qua`, `Fam 2+`/`Hex 2+` → `cd_test2_fam_ket_qua`/`cd_test2_hex_ket_qua`, `Fam 3+`/`Hex 3+` → `cd_test3_fam_ket_qua`/`cd_test3_hex_ket_qua`.
+- `components/FqcTestingForm.js`: hiển thị khu vực tải Excel + combobox chọn dòng dữ liệu `KCS MIX` cho template thường quy có đủ Test 1–3 Fam/Hex (`supportsKcsMixExcelImport`); tự động điền dòng đầu tiên khi upload và cập nhật khi đổi dòng trong combobox.
+- `scripts/test-excel-kcs-mix.js` & `package.json` (`test:excel-kcs`): unit & regression tests cho parser và wiring UI.
 
 ## Tests actually executed
-- `node scripts/test-fill-save-print-regression.js` → **5 PASS, 0 FAIL**
+- `npm run test:excel-kcs` → **6 PASS, 0 FAIL**
+- `npm run test:no-suffix` → **6 PASS, 0 FAIL**
+- `npm run test:fill-print` → **5 PASS, 0 FAIL**
 - `npm run build` (`next build`) → **exit 0**, Compiled successfully, 21/21 static pages
 
 ## Blockers / uncertainties
-- Không có blocker kỹ thuật. (Chưa chạy E2E trình duyệt trực tiếp cho hộp thoại in Windows).
+- Chưa chạy kiểm thử trình duyệt trực tiếp (live browser UI test với file Excel thực tế).
 
 ## Next concrete action
-- Triển khai **REDESIGN-005** (`docs/design/UI_ROADMAP.md`): Mobile sidebar drawer (responsive offcanvas drawer trên `<768px`, keyboard-navigable, WCAG 2.2 AA).
+- Kiểm thử thủ công trên trình duyệt với file Excel thật có sheet `KCS MIX`, hoặc triển khai **REDESIGN-005** (`docs/design/UI_ROADMAP.md`).

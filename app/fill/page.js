@@ -36,7 +36,7 @@ function getCleanFieldLabel(field) {
     return 'Bộ phận (Department)';
   }
   if (isSoPhieuField(field)) {
-    label = label.replace(/\/PQCCPDT/gi, '').replace(/\(\s*No\.\s*\.{3}\s*\)/gi, '(No.)').trim();
+    label = label.replace(/\/PQCCP(DT|VA)/gi, '').replace(/\(\s*No\.\s*\.{3}\s*\)/gi, '(No.)').trim();
     if (!label.toLowerCase().includes('số phiếu') && !label.toLowerCase().includes('no.')) {
       label = 'Số phiếu (No.)';
     }
@@ -155,14 +155,14 @@ function FillFormContent() {
                   tpl.fields_schema.forEach(field => {
                     let def = field.default_value || '';
                     if (isSoPhieuField(field) && typeof def === 'string') {
-                      def = def.replace(/\/PQCCPDT$/i, '');
+                      def = def.replace(/\/PQCCP(DT|VA)$/i, '');
                     }
                     initialValues[field.name] = def;
                   });
                 }
                 const recData = { ...(rec.form_data || {}) };
                 if (typeof recData.so_phieu === 'string') {
-                  recData.so_phieu = recData.so_phieu.replace(/\/PQCCPDT$/i, '');
+                  recData.so_phieu = recData.so_phieu.replace(/\/PQCCP(DT|VA)$/i, '');
                 }
                 // Prepopulate with saved form_data
                 setFormData({ ...initialValues, ...recData });
@@ -223,7 +223,7 @@ function FillFormContent() {
             tpl.fields_schema.forEach(field => {
               let def = field.default_value || '';
               if (isSoPhieuField(field) && typeof def === 'string') {
-                def = def.replace(/\/PQCCPDT$/i, '');
+                def = def.replace(/\/PQCCP(DT|VA)$/i, '');
               }
               initialValues[field.name] = def;
             });
@@ -575,7 +575,7 @@ function FillFormContent() {
                             <input
                               type="text"
                               className="form-control"
-                              value={typeof value === 'string' ? value.replace(/\/PQCCPDT$/i, '') : value}
+                              value={typeof value === 'string' ? value.replace(/\/PQCCP(DT|VA)$/i, '') : value}
                               onChange={(e) => handleInputChange(field.name, e.target.value)}
                               placeholder="VD: 015/2026"
                               required={field.required}

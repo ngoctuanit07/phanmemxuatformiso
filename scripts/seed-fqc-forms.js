@@ -6,7 +6,7 @@ const DEPARTMENT_OPTIONS = ['Phòng QA', 'Phòng Kinh Doanh', 'Phòng KCS', 'Ph�
 
 const makeHeaderFieldsBasic = (noSuffix = '') => [
   { name: 'bo_phan', label: 'Bộ phận (Department)', type: 'select', options: DEPARTMENT_OPTIONS, required: true, default_value: '' },
-  { name: 'so_phieu', label: noSuffix && noSuffix !== '/PQCCPDT' ? `Số phiếu (No. ...${noSuffix})` : 'Số phiếu (No.)', type: 'text', required: true, default_value: '' },
+  { name: 'so_phieu', label: noSuffix && noSuffix !== '/PQCCPDT' && noSuffix !== '/PQCCPVA' ? `Số phiếu (No. ...${noSuffix})` : 'Số phiếu (No.)', type: 'text', required: true, default_value: '' },
   { name: 'ten_san_pham', label: 'Tên sản phẩm (Name of product)', type: 'text', required: true, default_value: '' },
   { name: 'ma_code', label: 'Mã code (Code)', type: 'text', required: true, default_value: '' },
   { name: 'ngay_san_xuat', label: 'Ngày sản xuất (Date of manufacture)', type: 'date', required: true, default_value: '' },
@@ -195,7 +195,7 @@ function pushMixSchemaFields(fields, { prefix, klGroup, groupLabel, tests, mixes
 
 function buildFqc012Schema() {
   const fields = [
-    ...makeHeaderFieldsBasic('/PQCCPVA'),
+    ...makeHeaderFieldsBasic(),
     txtField('the_tich_ket_qua', 'Mục 1: Độ đồng đều thể tích (20.0 µl) - Kết quả (µl)'),
     klField('kl_1', 'Mục 1: Kết luận dòng (Đạt / K.Đạt)')
   ];
@@ -210,7 +210,7 @@ function buildFqc012Schema() {
 
 function buildFqc14StdSchema() {
   const fields = [
-    ...makeHeaderFieldsBasic('/PQCCPVA'),
+    ...makeHeaderFieldsBasic(),
     txtField('the_tich_ket_qua', 'Mục 1: Độ đồng đều thể tích (15.0 µl) - Kết quả (µl)'),
     klField('kl_1', 'Mục 1: Kết luận dòng (Đạt / K.Đạt)')
   ];
@@ -227,7 +227,7 @@ function buildFqc14StdSchema() {
 
 function buildFqcAsfvSchema() {
   const fields = [
-    ...makeHeaderFieldsBasic('/PQCCPVA'),
+    ...makeHeaderFieldsBasic(),
     txtField('the_tich_ket_qua', 'Mục 1: Độ đồng đều thể tích (20.0 µl) - Kết quả (µl)'),
     klField('kl_1', 'Mục 1: Kết luận dòng (Đạt / K.Đạt)')
   ];

@@ -39,13 +39,13 @@ async function run() {
 
         if (isNo) {
           if (newField.label) {
-            newField.label = newField.label.replace(/\/PQCCPDT/gi, '').replace(/\(\s*No\.\s*\.{3}\s*\)/gi, '(No.)').trim();
-            if (newField.label.includes('.../PQCCPDT')) {
+            newField.label = newField.label.replace(/\/PQCCP(DT|VA)/gi, '').replace(/\(\s*No\.\s*\.{3}\s*\)/gi, '(No.)').trim();
+            if (/\.{3}\/PQCCP(DT|VA)/i.test(newField.label)) {
               newField.label = 'Số phiếu (No.)';
             }
           }
-          if (typeof newField.default_value === 'string' && newField.default_value.includes('/PQCCPDT')) {
-            newField.default_value = newField.default_value.replace(/\/PQCCPDT/gi, '').trim();
+          if (typeof newField.default_value === 'string' && /\/PQCCP(DT|VA)/i.test(newField.default_value)) {
+            newField.default_value = newField.default_value.replace(/\/PQCCP(DT|VA)/gi, '').trim();
           }
           changed = true;
         }
