@@ -1,8 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { isRegularTemplate } from '@/lib/constants';
-import { parseKcsMixExcel, KCS_MIX_COLUMN_MAP } from '@/lib/excel-kcs-mix';
+import { useRef } from 'react';
 
 export const FQC_TEMPLATE_CODES = new Set([
   'FQC-002-02',
@@ -505,85 +503,25 @@ function buildFqcTableSpec(templateCode) {
   };
 }
 
-function supportsKcsMixExcelImport(templateCode, spec) {
-  if (!isRegularTemplate(templateCode) || !spec || !Array.isArray(spec.groups)) {
-    return false;
+export function getFqcSupportedFieldKeys(templateCode) {
+  const spec = buildFqcTableSpec(templateCode);
+  const keys = new Set();
+  if (!spec || !Array.isArray(spec.groups)) return keys;
+  for (const g of spec.groups) {
+    for (const t of g.tests || []) {
+      for (const r of t.rows || []) {
+        if (r.resultKey) {
+          keys.add(r.resultKey);
+        }
+      }
+    }
   }
-  const availableKeys = new Set(
-    spec.groups.flatMap((g) => g.tests.flatMap((t) => t.rows.map((r) => r.resultKey)))
-  );
-  return KCS_MIX_COLUMN_MAP.every((col) => availableKeys.has(col.fieldKey));
+  return keys;
 }
 
 export default function FqcTestingForm({ templateCode, formData, onChange, onBatchChange }) {
   const val = (key) => (formData[key] !== undefined && formData[key] !== null ? formData[key] : '');
   const spec = buildFqcTableSpec(templateCode);
-  const canImportKcsMix = supportsKcsMixExcelImport(templateCode, spec);
-
-  const excelInputRef = useRef(null);
-  const [excelFileName, setExcelFileName] = useState('');
-  const [excelRows, setExcelRows] = useState([]);
-  const [selectedExcelRowIdx, setSelectedExcelRowIdx] = useState('');
-  const [excelStatus, setExcelStatus] = useState(null);
-
-  const handleExcelUpload = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-
-    const lowerName = file.name.toLowerCase();
-    if (!lowerName.endsWith('.xlsx') && !lowerName.endsWith('.xlsm')) {
-      setExcelRows([]);
-      setSelectedExcelRowIdx('');
-      setExcelStatus({
-        type: 'danger',
-        message: 'Định dạng file chưa được hỗ trợ. Vui lòng chọn file Excel (.xlsx hoặc .xlsm).'
-      });
-      return;
-    }
-
-    try {
-      const buffer = await file.arrayBuffer();
-      const parsed = parseKcsMixExcel(buffer);
-      setExcelFileName(file.name);
-      setExcelRows(parsed.rows);
-      setSelectedExcelRowIdx('0');
-      onBatchChange(parsed.rows[0].values);
-
-      if (parsed.missingColumns.length > 0) {
-        setExcelStatus({
-          type: 'warning',
-          message: `Đã nạp "${file.name}" (sheet ${parsed.sheetName}, ${parsed.rows.length} dòng) và điền ${parsed.rows[0].label}. Thiếu cột: ${parsed.missingColumns.join(', ')}.`
-        });
-      } else {
-        setExcelStatus({
-          type: 'success',
-          message: `Đã nạp "${file.name}" (sheet ${parsed.sheetName}, ${parsed.rows.length} dòng) và tự động điền Fam/Hex cho Test 1, Test 2, Test 3.`
-        });
-      }
-    } catch (err) {
-      setExcelRows([]);
-      setSelectedExcelRowIdx('');
-      setExcelStatus({
-        type: 'danger',
-        message: err?.message || 'Không thể đọc dữ liệu từ file Excel.'
-      });
-    }
-  };
-
-  const handleSelectExcelRow = (e) => {
-    const idxStr = e.target.value;
-    setSelectedExcelRowIdx(idxStr);
-    const idx = parseInt(idxStr, 10);
-    if (!Number.isInteger(idx) || !excelRows[idx]) return;
-
-    const chosen = excelRows[idx];
-    onBatchChange(chosen.values);
-    setExcelStatus({
-      type: 'success',
-      message: `Đã điền dữ liệu từ ${chosen.label} (file "${excelFileName}", sheet KCS MIX) vào Test 1, Test 2, Test 3 (Fam & Hex).`
-    });
-  };
 
   const copyPositiveHexStandards = () => {
     onBatchChange({
@@ -910,80 +848,6 @@ export default function FqcTestingForm({ templateCode, formData, onChange, onBat
             </div>
           )}
         </div>
-
-        {canImportKcsMix && (
-          <div className="card border-primary-subtle bg-light mb-3">
-            <div className="card-body py-2 px-3">
-              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <div className="d-flex align-items-center gap-2">
-                  <i className="bi bi-file-earmark-excel-fill text-success fs-5" aria-hidden="true"></i>
-                  <div>
-                    <div className="fw-semibold small text-dark">
-                      Nhập nhanh từ Excel (Sheet: <code>KCS MIX</code>)
-                    </div>
-                    <div className="text-muted" style={{ fontSize: '0.76rem' }}>
-                      Tự động điền Fam &amp; Hex cho Test 1 (<code>Fam 1+</code>, <code>Hex 1+</code>), Test 2 (<code>Fam 2+</code>, <code>Hex 2+</code>), Test 3 (<code>Fam 3+</code>, <code>Hex 3+</code>)
-                    </div>
-                  </div>
-                </div>
-
-                <div className="d-flex flex-wrap align-items-center gap-2 flex-grow-1 justify-content-md-end" style={{ minWidth: '280px' }}>
-                  <input
-                    ref={excelInputRef}
-                    type="file"
-                    accept=".xlsx,.xlsm"
-                    className="d-none"
-                    aria-label="Chọn file Excel KCS MIX"
-                    onChange={handleExcelUpload}
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-success d-flex align-items-center gap-1"
-                    onClick={() => excelInputRef.current?.click()}
-                  >
-                    <i className="bi bi-upload" aria-hidden="true"></i>
-                    <span>{excelFileName ? 'Đổi file Excel' : 'Tải file Excel'}</span>
-                  </button>
-
-                  <select
-                    className="form-select form-select-sm"
-                    style={{ maxWidth: '340px' }}
-                    aria-label="Chọn dòng dữ liệu từ sheet KCS MIX"
-                    value={selectedExcelRowIdx}
-                    onChange={handleSelectExcelRow}
-                    disabled={excelRows.length === 0}
-                  >
-                    {excelRows.length === 0 ? (
-                      <option value="">-- Chọn file Excel để nạp dữ liệu KCS MIX --</option>
-                    ) : (
-                      excelRows.map((row, idx) => (
-                        <option key={`${row.rowNumber}-${idx}`} value={String(idx)}>
-                          {row.label}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </div>
-              </div>
-
-              {excelStatus && (
-                <div
-                  role="alert"
-                  className={`alert alert-${excelStatus.type} py-1 px-2 mt-2 mb-0 small d-flex align-items-center justify-content-between gap-2`}
-                >
-                  <span>{excelStatus.message}</span>
-                  <button
-                    type="button"
-                    className="btn-close btn-sm"
-                    aria-label="Đóng thông báo"
-                    style={{ fontSize: '0.65rem' }}
-                    onClick={() => setExcelStatus(null)}
-                  ></button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
 
         <div className="table-responsive">
           <table className="table table-bordered align-middle table-sm mb-0" style={{ fontSize: '0.88rem' }}>

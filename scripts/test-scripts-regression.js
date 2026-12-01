@@ -169,6 +169,33 @@ test('test-order.cjs & test-security.cjs: không nuốt lỗi bằng catch(conso
   }
 });
 
+// --- README.md seed database documentation ---
+test('README.md: tồn tại và có hướng dẫn chạy script seed database', () => {
+  const fs = require('fs');
+  const readmePath = path.join(ROOT, 'README.md');
+  if (!fs.existsSync(readmePath)) {
+    throw new Error('Không tìm thấy README.md ở thư mục gốc');
+  }
+  const content = fs.readFileSync(readmePath, 'utf8');
+  const requiredTokens = [
+    'npm run db:init',
+    'npm run db:seed',
+    'npm run db:seed:fqc',
+    'scripts/seed-db.js',
+    'scripts/seed-fqc-forms.js',
+    'DB_HOST',
+    'DB_USER',
+    'DB_PASSWORD',
+    'DB_NAME',
+    'DB_PORT'
+  ];
+  for (const token of requiredTokens) {
+    if (!content.includes(token)) {
+      throw new Error(`README.md thiếu hướng dẫn/tham chiếu: ${token}`);
+    }
+  }
+});
+
 console.log(`\n=== Kết quả: ${pass} PASS, ${fail} FAIL ===\n`);
 
 if (fail > 0) {

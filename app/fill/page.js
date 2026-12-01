@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import FqcTestingForm, { FQC_TEMPLATE_CODES } from '@/components/FqcTestingForm';
+import FqcTestingForm, { FQC_TEMPLATE_CODES, getFqcSupportedFieldKeys } from '@/components/FqcTestingForm';
+import KcsMixExcelImporter, { KCS_MIX_COLUMN_MAP } from '@/components/KcsMixExcelImporter';
 import PageHeader from '@/components/PageHeader';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
@@ -524,6 +525,25 @@ function FillFormContent() {
                   />
                   <small className="text-muted">Tiêu đề này giúp bạn dễ dàng tìm kiếm lại trong danh sách hồ sơ đã lưu.</small>
                 </div>
+
+                {/* Shared KCS MIX Excel Importer (available in common form for all templates) */}
+                <KcsMixExcelImporter
+                  key={currentTemplate.id || currentTemplate.code}
+                  supportedFieldKeys={
+                    FQC_TEMPLATE_CODES.has(currentTemplate.code)
+                      ? getFqcSupportedFieldKeys(currentTemplate.code)
+                      : (() => {
+                          const kcsKeys = new Set(KCS_MIX_COLUMN_MAP.map((c) => c.fieldKey));
+                          const schemaMatches = Array.isArray(currentTemplate.fields_schema)
+                            ? currentTemplate.fields_schema
+                                .map((f) => f?.name)
+                                .filter((name) => kcsKeys.has(name))
+                            : [];
+                          return schemaMatches.length > 0 ? schemaMatches : null;
+                        })()
+                  }
+                  onBatchChange={handleBatchChange}
+                />
 
                 {/* Render Dynamic Form Fields */}
                 {FQC_TEMPLATE_CODES.has(currentTemplate.code) ? (

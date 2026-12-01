@@ -262,8 +262,131 @@
       ],
       "test_results": "node scripts/test-excel-kcs-mix.js => 6 PASS, 0 FAIL; node scripts/test-no-suffix-regression.js => 6 PASS, 0 FAIL; node scripts/test-fill-save-print-regression.js => 5 PASS, 0 FAIL; npm run build => exit 0 (21/21 static pages)",
       "next_action": "Tiếp tục REDESIGN-005 (Mobile sidebar drawer trên <768px, keyboard-navigable)"
+    },
+    {
+      "id": "DOCS-001",
+      "title": "Tạo README.md hướng dẫn chạy script khởi tạo và seed database",
+      "status": "done",
+      "created": "2026-11-30",
+      "completed": "2026-11-30",
+      "root_cause": "Thư mục gốc dự án chưa có file README.md hướng dẫn biến môi trường và thứ tự chạy các script khởi tạo/seed database (db:init, db:seed, db:seed:fqc).",
+      "completed_steps": [
+        "Kiểm tra package.json và các script trong scripts/ (init-db.js, seed-db.js, seed-fqc-forms.js, init-products.js, init-orders.js, create-sample-templates.js)",
+        "Tạo README.md tại thư mục gốc với hướng dẫn biến môi trường DB_*, thứ tự chạy npm run db:init -> npm run db:seed -> npm run db:seed:fqc, tài khoản mặc định và script kiểm thử",
+        "Bổ sung regression test kiểm tra README.md trong scripts/test-scripts-regression.js",
+        "Chạy npm run test:scripts => 17 PASS, 0 FAIL"
+      ],
+      "touched_files": [
+        "README.md",
+        "scripts/test-scripts-regression.js"
+      ],
+      "test_results": "npm run test:scripts => 17 PASS, 0 FAIL",
+      "next_action": "Tiếp tục REDESIGN-005 (Mobile sidebar drawer trên <768px, keyboard-navigable)"
+    },
+    {
+      "id": "FEATURE-002",
+      "title": "Mở rộng combobox tải Excel (sheet KCS MIX) điền Chứng âm (Negative Control) Fam 1-/Hex 1-, Fam 2-/Hex 2- tại template thường quy",
+      "status": "done",
+      "created": "2026-11-30",
+      "completed": "2026-11-30",
+      "completed_steps": [
+        "Thêm KCS_MIX_NEGATIVE_COLUMNS (Fam 1- -> ca_test1_fam_ket_qua, Hex 1- -> ca_test1_hex_ket_qua, Fam 2- -> ca_test2_fam_ket_qua, Hex 2- -> ca_test2_hex_ket_qua) vào lib/excel-kcs-mix.js",
+        "Cập nhật components/FqcTestingForm.js với getKcsMixSupport() hỗ trợ cả Chứng dương Test 1-3 và Chứng âm Test 1-2 trên các template thường quy phù hợp (FQC-005-V2-ASFV, FQC-013-01), lọc đúng các trường hỗ trợ khi fill",
+        "Bổ sung test case Chứng âm trong scripts/test-excel-kcs-mix.js (7/7 PASS)",
+        "Chạy npm run test:excel-kcs (7 PASS, 0 FAIL) và npm run build (exit 0, 21/21 static pages)"
+      ],
+      "touched_files": [
+        "lib/excel-kcs-mix.js",
+        "components/FqcTestingForm.js",
+        "scripts/test-excel-kcs-mix.js"
+      ],
+      "test_results": "npm run test:excel-kcs => 7 PASS, 0 FAIL; npm run build => exit 0 (21/21 static pages)",
+      "next_action": "Kiểm thử thủ công trên trình duyệt với file Excel thật có sheet KCS MIX hoặc tiếp tục REDESIGN-005"
+    },
+    {
+      "id": "FEATURE-003",
+      "title": "Mở rộng đọc dữ liệu Excel (sheet KCS MIX) cho tất cả template regular và hỗ trợ mọi định dạng Excel",
+      "status": "done",
+      "created": "2026-11-30",
+      "completed": "2026-11-30",
+      "completed_steps": [
+        "Cài đặt thư viện xlsx (SheetJS) trong package.json để đọc mọi định dạng Excel (.xlsx, .xlsm, .xlsb, .xls, .ods, .xml, .csv)",
+        "Cập nhật lib/excel-kcs-mix.js dùng XLSX.read() đọc sheet KCS MIX trên tất cả định dạng Excel và bổ sung SUPPORTED_EXCEL_EXTENSIONS / isSupportedExcelFileName",
+        "Cập nhật getKcsMixSupport() trong components/FqcTestingForm.js ánh xạ theo (groupId, testNum, channel) để hỗ trợ toàn bộ template regular FQC (FQC-012-01, FQC-005-02-14STD, FQC-005-V2-ASFV, FQC-013-01)",
+        "Cập nhật scripts/test-excel-kcs-mix.js kiểm thử 5 định dạng .xlsx/.xlsm/.xlsb/.xls/.ods và wiring toàn bộ template regular (11/11 PASS)",
+        "Chạy npm run test:excel-kcs (11 PASS, 0 FAIL) và npm run build (exit 0, 21/21 static pages)"
+      ],
+      "touched_files": [
+        "package.json",
+        "package-lock.json",
+        "lib/excel-kcs-mix.js",
+        "components/FqcTestingForm.js",
+        "scripts/test-excel-kcs-mix.js"
+      ],
+      "test_results": "npm run test:excel-kcs => 11 PASS, 0 FAIL; npm run build => exit 0 (21/21 static pages)",
+      "next_action": "Kiểm thử thủ công trên trình duyệt với các file Excel (.xls, .xlsx, .xlsb...) cho cả 4 template regular FQC hoặc tiếp tục REDESIGN-005"
+    },
+    {
+      "id": "BUGFIX-006",
+      "title": "Chẩn đoán lỗi 'Định dạng file chưa được hỗ trợ (.xlsx hoặc .xlsm)' trên hoso.dongtamcorp.com & bổ sung .xltx/.xltm/.xlt",
+      "status": "done",
+      "created": "2026-11-30",
+      "completed": "2026-11-30",
+      "root_cause": "Server hoso.dongtamcorp.com đang chạy bản build cũ từ FEATURE-002 (chỉ cho phép .xlsx/.xlsm và chỉ hiển thị Chứng âm Test 1-2 trên FQC-013-01), chưa được deploy/rebuild code FEATURE-003 từ workspace này.",
+      "completed_steps": [
+        "Đối chiếu thông báo lỗi và subtitle trên ảnh chụp màn hình với source hiện tại: xác nhận bản đang chạy trên hoso.dongtamcorp.com là bản build cũ trước FEATURE-003",
+        "Bổ sung thêm .xltx, .xltm, .xlt vào SUPPORTED_EXCEL_EXTENSIONS trong lib/excel-kcs-mix.js",
+        "Chạy npm run test:excel-kcs (11 PASS, 0 FAIL) và npm run build (exit 0, 21/21 static pages)"
+      ],
+      "touched_files": [
+        "lib/excel-kcs-mix.js"
+      ],
+      "test_results": "npm run test:excel-kcs => 11 PASS, 0 FAIL; npm run build => exit 0 (21/21 static pages)",
+      "next_action": "Deploy code mới lên server hoso.dongtamcorp.com (npm install && npm run build && restart service)"
+    },
+    {
+      "id": "FEATURE-004",
+      "title": "Bổ sung liên kết kênh Rox (Rox 1+, Rox 1-, Rox 2-) khi đọc sheet KCS MIX trên template regular",
+      "status": "done",
+      "created": "2026-11-30",
+      "completed": "2026-11-30",
+      "completed_steps": [
+        "Thêm Rox 1+ (groupId 2, Test 1 -> cd_test1_rox_ket_qua) vào KCS_MIX_POSITIVE_COLUMNS và Rox 1-, Rox 2- (groupId 3, Test 1 & Test 2 -> ca_test1_rox_ket_qua, ca_test2_rox_ket_qua) vào KCS_MIX_NEGATIVE_COLUMNS trong lib/excel-kcs-mix.js",
+        "Cập nhật thông báo trạng thái nạp Excel trong components/FqcTestingForm.js",
+        "Cập nhật scripts/test-excel-kcs-mix.js kiểm thử ánh xạ Rox 1+, Rox 1-, Rox 2- (11/11 PASS)",
+        "Chạy npm run test:excel-kcs (11 PASS, 0 FAIL) và npm run build (exit 0, 21/21 static pages)"
+      ],
+      "touched_files": [
+        "lib/excel-kcs-mix.js",
+        "components/FqcTestingForm.js",
+        "scripts/test-excel-kcs-mix.js"
+      ],
+      "test_results": "npm run test:excel-kcs => 11 PASS, 0 FAIL; npm run build => exit 0 (21/21 static pages)",
+      "next_action": "Deploy code mới lên server hoso.dongtamcorp.com (npm install && npm run build && restart service)"
+    },
+    {
+      "id": "REFACTOR-001",
+      "title": "Tách tính năng nhập Excel KCS MIX khỏi FqcTestingForm thành component dùng chung trên form chung",
+      "status": "done",
+      "created": "2026-12-01",
+      "completed": "2026-12-01",
+      "root_cause": "Tính năng nhập nhanh Excel (KCS MIX) bị gắn cứng bên trong components/FqcTestingForm.js và giới hạn bởi isRegularTemplate(templateCode), nên không dùng được cho form chung (app/fill/page.js) hoặc các template khác.",
+      "completed_steps": [
+        "Tạo component dùng chung components/KcsMixExcelImporter.js (tách UI, state và logic parse/map KCS MIX, hỗ trợ lọc theo supportedFieldKeys hoặc toàn bộ KCS_MIX_COLUMN_MAP)",
+        "Gỡ logic & UI Excel KCS MIX khỏi components/FqcTestingForm.js, export getFqcSupportedFieldKeys(templateCode)",
+        "Gắn <KcsMixExcelImporter /> vào form chung app/fill/page.js (hoạt động cho cả FQC và template thường)",
+        "Cập nhật regression test scripts/test-excel-kcs-mix.js (11/11 PASS) và chạy npm run build (21/21 static pages)"
+      ],
+      "touched_files": [
+        "components/KcsMixExcelImporter.js",
+        "components/FqcTestingForm.js",
+        "app/fill/page.js",
+        "scripts/test-excel-kcs-mix.js"
+      ],
+      "test_results": "npm run test:excel-kcs => 11 PASS, 0 FAIL; npm run build => exit 0 (21/21 static pages)",
+      "next_action": "Không cần thêm hành động; sẵn sàng kiểm thử thực tế trên /fill."
     }
   ],
-  "last_updated_utc": "2026-11-25T04:14:00Z",
+  "last_updated_utc": "2026-12-01T07:55:00Z",
   "notes": "DB có đủ 11 bảng. REDESIGN-001..004 đã hoàn thành và build pass (21/21). Live browser Visual QA chưa chạy."
 }
