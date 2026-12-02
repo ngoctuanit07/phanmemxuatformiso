@@ -355,5 +355,67 @@ test('Maps general info and Fam/Hex Positive & Negative Control for FQC-005-V2-A
   assert(fillPage.includes('templateCode={currentTemplate.code}'), 'Fill page must pass templateCode to KcsMixExcelImporter');
 });
 
+test('Maps general info and Fam/Rox/Hex Positive & Negative Control for FQC-013-01 (WSSV-MBV)', () => {
+  const buf = buildWorkbookBuffer([
+    {
+      name: 'KCS MIX',
+      rows: [
+        [
+          'SỐ PHIẾU LM', 'TÊN KIT', 'CODE', 'NGÀY SX', 'SỐ LÔ', 'HẠN SD', 'SL SX', 'SL MẪU LẤY', 'NGÀY LẤY MẪU',
+          'Fam 1+', 'Rox 1+', 'Hex 1+',
+          'Fam 1-', 'Rox 1-', 'Hex 1-',
+          'Fam 2-', 'Rox 2-', 'Fam 5-', 'Rox 4-', 'Hex 2-'
+        ],
+        [
+          '180926-08/PQCCPDT', 'Firepower iMBWSSV-MBV rPCR Kit', 'DTJSC.A12-007D', '18/09/26', '08180926', '170927', '150 Test', '5 Test', '18/09/26',
+          '26.92', '25.99', 'No',
+          'No', 'No', '22.01',
+          '88.88', '77.77', 'No', 'No', '21.78'
+        ]
+      ]
+    }
+  ]);
+
+  const parsed = parseKcsMixExcel(buf);
+  assert.strictEqual(parsed.rows.length, 1);
+
+  const fqc013Keys = [
+    'so_phieu', 'ten_san_pham', 'ma_code', 'ngay_san_xuat', 'so_lot', 'han_su_dung',
+    'so_luong_san_xuat', 'so_luong_mau_lay', 'phieu_lay_mau', 'ngay_lay_mau',
+    'cd_test1_fam_ket_qua', 'cd_test1_rox_ket_qua', 'cd_test1_hex_ket_qua',
+    'ca_test1_fam_ket_qua', 'ca_test1_rox_ket_qua', 'ca_test1_hex_ket_qua',
+    'ca_test2_fam_ket_qua', 'ca_test2_rox_ket_qua', 'ca_test2_hex_ket_qua'
+  ];
+
+  const mapped = extractKcsMixValuesForKeys(parsed.rows[0], fqc013Keys, 'FQC-013-01');
+  assert.strictEqual(mapped.so_phieu, '180926-08/PQCCPDT');
+  assert.strictEqual(mapped.ten_san_pham, 'Firepower iMBWSSV-MBV rPCR Kit');
+  assert.strictEqual(mapped.ma_code, 'DTJSC.A12-007D');
+  assert.strictEqual(mapped.ngay_san_xuat, '18/09/26');
+  assert.strictEqual(mapped.so_lot, '08180926');
+  assert.strictEqual(mapped.han_su_dung, '170927');
+  assert.strictEqual(mapped.so_luong_san_xuat, '150 Test');
+  assert.strictEqual(mapped.so_luong_mau_lay, '5 Test');
+  assert.strictEqual(mapped.phieu_lay_mau, '180926-08');
+  assert.strictEqual(mapped.ngay_lay_mau, '18/09/26');
+
+  assert.strictEqual(mapped.cd_test1_fam_ket_qua, '26.92');
+  assert.strictEqual(mapped.cd_test1_rox_ket_qua, '25.99');
+  assert.strictEqual(mapped.cd_test1_hex_ket_qua, 'No');
+
+  assert.strictEqual(mapped.ca_test1_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test1_rox_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test1_hex_ket_qua, '22.01');
+  assert.strictEqual(mapped.ca_test2_fam_ket_qua, 'No'); // Fam 5- (not Fam 2- = 88.88)
+  assert.strictEqual(mapped.ca_test2_rox_ket_qua, 'No'); // Rox 4- (not Rox 2- = 77.77)
+  assert.strictEqual(mapped.ca_test2_hex_ket_qua, '21.78');
+
+  const fqcForm = fs.readFileSync(path.join(root, 'components/FqcTestingForm.js'), 'utf8');
+  assert(fqcForm.includes("templateCode === 'FQC-013-01'"), 'FqcTestingForm must include general keys for FQC-013-01');
+
+  const importer = fs.readFileSync(path.join(root, 'components/KcsMixExcelImporter.js'), 'utf8');
+  assert(importer.includes("templateCode === 'FQC-013-01'"), 'KcsMixExcelImporter must handle FQC-013-01');
+});
+
 console.log(`\nSummary: ${passed} PASS, ${failed} FAIL`);
 if (failed > 0) process.exit(1);

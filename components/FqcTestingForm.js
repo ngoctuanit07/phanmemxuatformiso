@@ -506,7 +506,7 @@ function buildFqcTableSpec(templateCode) {
 export function getFqcSupportedFieldKeys(templateCode) {
   const spec = buildFqcTableSpec(templateCode);
   const keys = new Set();
-  if (templateCode === 'FQC-012-01' || templateCode === 'FQC-005-V2-ASFV') {
+  if (templateCode === 'FQC-012-01' || templateCode === 'FQC-005-V2-ASFV' || templateCode === 'FQC-013-01') {
     for (const k of [
       'so_phieu',
       'ten_san_pham',

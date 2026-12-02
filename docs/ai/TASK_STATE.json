@@ -460,8 +460,31 @@
       ],
       "test_results": "npm run test:excel-kcs => 15 PASS, 0 FAIL; npm run build => exit 0",
       "next_action": "Kiểm thử thực tế nạp file Excel tại /templates/excel và chọn dòng dữ liệu trên form FQC-005-V2-ASFV."
+    },
+    {
+      "id": "BUGFIX-006",
+      "title": "Hỗ trợ map Dữ liệu Excel Dùng Chung (KCS MIX) cho template FQC-013-01 (WSSV-MBV)",
+      "status": "done",
+      "created": "2026-12-02",
+      "completed": "2026-12-02",
+      "root_cause": "Quét toàn bộ các template trên hệ thống cho thấy template FQC-013-01 (WSSV-MBV, DQC-005, 20.0 µl, Chứng dương Test 1 Fam/Rox/Hex, Chứng âm Test 1-2 Fam/Rox/Hex) khớp cấu trúc form yêu cầu. Tuy nhiên: (1) getFqcSupportedFieldKeys('FQC-013-01') trong components/FqcTestingForm.js chưa bao gồm các trường Thông tin chung; (2) lib/excel-kcs-mix.js và components/KcsMixExcelImporter.js chưa có ánh xạ riêng cho FQC-013-01 nên Chứng âm Test 2 Fam/Rox dùng nhầm Fam 2-/Rox 2- thay vì Fam 5-/Rox 4-.",
+      "completed_steps": [
+        "Quét toàn bộ template trên hệ thống và xác định FQC-013-01 khớp cấu trúc form yêu cầu",
+        "Bổ sung KCS_MIX_FQC013_01_POSITIVE_COLUMNS (Fam 1+, Rox 1+, Hex 1+) và KCS_MIX_FQC013_01_NEGATIVE_COLUMNS (Fam 1-, Rox 1-, Hex 1-, Fam 5-, Rox 4-, Hex 2-) cùng nhánh templateCode === 'FQC-013-01' trong extractKcsMixValuesForKeys() của lib/excel-kcs-mix.js",
+        "Cập nhật getKcsMixSupport() trong components/KcsMixExcelImporter.js cho FQC-013-01",
+        "Cập nhật getFqcSupportedFieldKeys('FQC-013-01') trong components/FqcTestingForm.js bao gồm các trường Thông tin chung",
+        "Thêm regression test cho FQC-013-01 trong scripts/test-excel-kcs-mix.js (16/16 PASS) và chạy npm run build (exit 0)"
+      ],
+      "touched_files": [
+        "lib/excel-kcs-mix.js",
+        "components/KcsMixExcelImporter.js",
+        "components/FqcTestingForm.js",
+        "scripts/test-excel-kcs-mix.js"
+      ],
+      "test_results": "npm run test:excel-kcs => 16 PASS, 0 FAIL; npm run build => exit 0",
+      "next_action": "Kiểm thử thực tế nạp file Excel tại /templates/excel và chọn dòng dữ liệu trên form FQC-013-01."
     }
   ],
-  "last_updated_utc": "2026-12-02T09:02:00Z",
+  "last_updated_utc": "2026-12-02T09:15:00Z",
   "notes": "DB có đủ 11 bảng. REDESIGN-001..004 đã hoàn thành và build pass (21/21). Live browser Visual QA chưa chạy."
 }
