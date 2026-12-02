@@ -135,6 +135,9 @@ export default function TemplateList({ type = 'regular' }) {
         className="mb-3"
         actions={
           <>
+            <Link href="/templates/excel" className="btn btn-outline-success d-flex align-items-center gap-1 shadow-sm">
+              <i className="bi bi-file-earmark-excel" aria-hidden="true"></i> Dữ Liệu Excel Dùng Chung
+            </Link>
             {(hasPerm('template.edit') || hasPerm('template.delete')) && (
               <Link href="/templates/manage" className="btn btn-outline-primary d-flex align-items-center gap-1 shadow-sm">
                 <i className="bi bi-sliders" aria-hidden="true"></i> Quản Lý File Đã Nạp

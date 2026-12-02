@@ -1,13 +1,16 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   parseKcsMixExcel,
   isSupportedExcelFileName,
   SUPPORTED_EXCEL_EXTENSIONS,
   KCS_MIX_POSITIVE_COLUMNS,
   KCS_MIX_NEGATIVE_COLUMNS,
-  KCS_MIX_COLUMN_MAP
+  KCS_MIX_COLUMN_MAP,
+  saveSharedKcsMixData,
+  loadSharedKcsMixData
 } from '@/lib/excel-kcs-mix';
 
 /**
@@ -63,10 +66,6 @@ export default function KcsMixExcelImporter({
   const [selectedExcelRowIdx, setSelectedExcelRowIdx] = useState('');
   const [excelStatus, setExcelStatus] = useState(null);
 
-  if (!kcsMixSupport.supported) {
-    return null;
-  }
-
   const pickSupportedValues = (values) => {
     const filtered = {};
     for (const [k, v] of Object.entries(values || {})) {
@@ -76,6 +75,29 @@ export default function KcsMixExcelImporter({
     }
     return filtered;
   };
+
+  useEffect(() => {
+    const shared = loadSharedKcsMixData();
+    if (!shared || !Array.isArray(shared.rows)) return;
+
+    const supportedRows = shared.rows
+      .map((row) => ({ ...row, values: pickSupportedValues(row.values) }))
+      .filter((row) => Object.keys(row.values).length > 0);
+
+    if (supportedRows.length > 0) {
+      setExcelFileName(shared.fileName || 'Excel dùng chung');
+      setExcelRows(supportedRows);
+      setSelectedExcelRowIdx('');
+      setExcelStatus({
+        type: 'info',
+        message: `Đang dùng dữ liệu Excel chung "${shared.fileName || 'KCS MIX'}" (${supportedRows.length} dòng). Chọn dòng bên dưới để điền vào biểu mẫu này.`
+      });
+    }
+  }, []);
+
+  if (!kcsMixSupport.supported) {
+    return null;
+  }
 
   const getPartialMissingColumns = (matchedColumns) => {
     const matchedSet = new Set(matchedColumns || []);
@@ -124,6 +146,11 @@ export default function KcsMixExcelImporter({
       setExcelFileName(file.name);
       setExcelRows(supportedRows);
       setSelectedExcelRowIdx('0');
+      saveSharedKcsMixData({
+        fileName: file.name,
+        ...parsed,
+        uploadedAt: new Date().toISOString()
+      });
       onBatchChange?.(supportedRows[0].values);
 
       const partialMissing = getPartialMissingColumns(parsed.matchedColumns);
@@ -219,15 +246,29 @@ export default function KcsMixExcelImporter({
               disabled={excelRows.length === 0}
             >
               {excelRows.length === 0 ? (
-                <option value="">-- Chọn file Excel để nạp dữ liệu KCS MIX --</option>
+                <option value="">-- Chọn file Excel hoặc nạp ở Module Biểu Mẫu --</option>
               ) : (
-                excelRows.map((row, idx) => (
-                  <option key={`${row.rowNumber}-${idx}`} value={String(idx)}>
-                    {row.label}
-                  </option>
-                ))
+                <>
+                  {selectedExcelRowIdx === '' && (
+                    <option value="">-- Chọn dòng từ &quot;{excelFileName}&quot; ({excelRows.length} dòng) --</option>
+                  )}
+                  {excelRows.map((row, idx) => (
+                    <option key={`${row.rowNumber}-${idx}`} value={String(idx)}>
+                      {row.label}
+                    </option>
+                  ))}
+                </>
               )}
             </select>
+
+            <Link
+              href="/templates/excel"
+              className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
+              title="Quản lý dữ liệu Excel dùng chung trong Module Biểu Mẫu"
+            >
+              <i className="bi bi-table" aria-hidden="true"></i>
+              <span>Kho Excel</span>
+            </Link>
           </div>
         </div>
 

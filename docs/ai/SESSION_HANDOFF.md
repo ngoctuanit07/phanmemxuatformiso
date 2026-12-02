@@ -2,23 +2,24 @@
 
 - **Project:** phanmemxuatformiso (Next.js 14.2.35, MySQL, Bootstrap 5)
 - **Branch / git commit:** `main` (`384a72e` + uncommitted changes)
-- **Active task ID:** none (`REFACTOR-001` DONE; next pending in UI roadmap: `REDESIGN-005`)
-- **Current status:** Đã tách tính năng nhập Excel (`KCS MIX`) từ `components/FqcTestingForm.js` thành component dùng chung `components/KcsMixExcelImporter.js` và đưa ra ngoài form chung `app/fill/page.js`.
+- **Active task ID:** none (`FEATURE-005` DONE; next pending in UI roadmap: `REDESIGN-005`)
+- **Current status:** Đã đưa module Excel (`KCS MIX`) ra dùng chung cho `MODULE BIỂU MẪU` tại `/templates/excel` và kết nối với `KcsMixExcelImporter` để khi vào từng template có thể chọn dữ liệu từ file Excel đã nạp.
 
 ## Verified completed work
 
-### REFACTOR-001 — Tách tính năng Excel KCS MIX thành component dùng chung
-- `components/KcsMixExcelImporter.js`: component độc lập xử lý upload Excel, parse sheet `KCS MIX`, lọc theo `supportedFieldKeys` (hoặc toàn bộ `KCS_MIX_COLUMN_MAP` nếu không giới hạn) và gọi `onBatchChange`.
-- `components/FqcTestingForm.js`: loại bỏ phần Excel KCS MIX và ràng buộc `isRegularTemplate`; export `getFqcSupportedFieldKeys(templateCode)`.
-- `app/fill/page.js`: tích hợp `<KcsMixExcelImporter />` ở form chung (trước phần render `FqcTestingForm` / dynamic fields) cho tất cả biểu mẫu.
-- `scripts/test-excel-kcs-mix.js`: cập nhật regression test kiểm tra cấu trúc tách component và wiring vào `app/fill/page.js`.
+### FEATURE-005 — Module Excel dùng chung cho MODULE BIỂU MẪU
+- `lib/excel-kcs-mix.js`: bổ sung `SHARED_EXCEL_STORAGE_KEY`, `saveSharedKcsMixData()`, `loadSharedKcsMixData()`, `clearSharedKcsMixData()`.
+- `app/templates/excel/page.js`: trang nạp file Excel dùng chung, xem trước toàn bộ các dòng/cột đã parse và xóa dữ liệu.
+- `components/Sidebar.js` & `components/TemplateList.js`: gắn điều hướng tới `/templates/excel` trong `MODULE BIỂU MẪU`.
+- `components/KcsMixExcelImporter.js`: tự động nạp dữ liệu từ shared storage khi mở từng template, lọc theo `supportedFieldKeys` của template để chọn dòng dữ liệu, đồng thời đồng bộ lại shared storage nếu upload trực tiếp trên form.
+- `scripts/test-excel-kcs-mix.js`: bổ sung kiểm thử shared storage helpers và wiring `MODULE BIỂU MẪU`.
 
 ## Tests actually executed
-- `npm run test:excel-kcs` → **11 PASS, 0 FAIL**
-- `npm run build` (`next build`) → **exit 0**, Compiled successfully, 21/21 static pages
+- `npm run test:excel-kcs` → **13 PASS, 0 FAIL**
+- `npm run build` (`next build`) → **exit 0**, Compiled successfully, 22/22 static pages
 
 ## Blockers / uncertainties
-- Live browser QA cho `/fill` chưa chạy.
+- Live browser QA cho `/templates/excel` và `/fill` chưa chạy.
 
 ## Next concrete action
-- Kiểm thử thực tế trên `/fill` với cả template FQC và template thường, hoặc deploy bản build mới.
+- Kiểm thử thực tế luồng upload Excel tại `/templates/excel` rồi mở các template khác nhau để chọn dòng dữ liệu tương ứng.

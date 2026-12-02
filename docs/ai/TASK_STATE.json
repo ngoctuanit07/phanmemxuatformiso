@@ -385,8 +385,33 @@
       ],
       "test_results": "npm run test:excel-kcs => 11 PASS, 0 FAIL; npm run build => exit 0 (21/21 static pages)",
       "next_action": "Không cần thêm hành động; sẵn sàng kiểm thử thực tế trên /fill."
+    },
+    {
+      "id": "FEATURE-005",
+      "title": "Đưa module Excel (KCS MIX) ra dùng chung cho MODULE BIỂU MẪU và cho phép chọn dữ liệu khi vào từng template",
+      "status": "done",
+      "created": "2026-12-01",
+      "completed": "2026-12-01",
+      "root_cause": "Dữ liệu Excel KCS MIX chỉ lưu trong state cục bộ của component khi mở từng template ở /fill, chưa có trang quản lý/nạp Excel dùng chung trong MODULE BIỂU MẪU và chưa lưu dùng chung để chọn lại khi mở từng template.",
+      "completed_steps": [
+        "Bổ sung helper lưu trữ dùng chung saveSharedKcsMixData, loadSharedKcsMixData, clearSharedKcsMixData (localStorage) vào lib/excel-kcs-mix.js",
+        "Tạo trang app/templates/excel/page.js trong MODULE BIỂU MẪU để nạp file Excel một lần, xem trước bảng dữ liệu và xóa dữ liệu khi cần",
+        "Gắn link /templates/excel vào components/Sidebar.js (MODULE BIỂU MẪU) và components/TemplateList.js",
+        "Cập nhật components/KcsMixExcelImporter.js tự động nạp dữ liệu dùng chung từ localStorage khi vào từng template, lọc theo cột hỗ trợ của template để chọn dòng, và đồng bộ ngược khi upload mới",
+        "Bổ sung regression test vào scripts/test-excel-kcs-mix.js (13/13 PASS) và chạy npm run build (22/22 static pages)"
+      ],
+      "touched_files": [
+        "lib/excel-kcs-mix.js",
+        "app/templates/excel/page.js",
+        "components/Sidebar.js",
+        "components/TemplateList.js",
+        "components/KcsMixExcelImporter.js",
+        "scripts/test-excel-kcs-mix.js"
+      ],
+      "test_results": "npm run test:excel-kcs => 13 PASS, 0 FAIL; npm run build => exit 0 (22/22 static pages)",
+      "next_action": "Kiểm thử thực tế luồng upload tại /templates/excel rồi mở từng template tại /fill để chọn dòng dữ liệu."
     }
   ],
-  "last_updated_utc": "2026-12-01T07:55:00Z",
+  "last_updated_utc": "2026-12-01T09:47:00Z",
   "notes": "DB có đủ 11 bảng. REDESIGN-001..004 đã hoàn thành và build pass (21/21). Live browser Visual QA chưa chạy."
 }

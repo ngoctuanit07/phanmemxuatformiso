@@ -10,7 +10,11 @@ const {
   parseKcsMixExcel,
   isSupportedExcelFileName,
   SUPPORTED_EXCEL_EXTENSIONS,
-  MAX_EXCEL_FILE_BYTES
+  MAX_EXCEL_FILE_BYTES,
+  SHARED_EXCEL_STORAGE_KEY,
+  saveSharedKcsMixData,
+  loadSharedKcsMixData,
+  clearSharedKcsMixData
 } = require('../lib/excel-kcs-mix');
 
 const root = path.resolve(__dirname, '..');
@@ -154,6 +158,54 @@ test('KcsMixExcelImporter.js is extracted as a shared component and wired into a
   assert(fillPage.includes("import KcsMixExcelImporter"), 'Common form must import KcsMixExcelImporter');
   assert(fillPage.includes('<KcsMixExcelImporter'), 'Common form must render KcsMixExcelImporter');
   assert(fillPage.includes('getFqcSupportedFieldKeys'), 'Common form must pass FQC supported field keys when applicable');
+});
+
+test('Shared KCS MIX storage helpers save, load, and clear parsed Excel data', () => {
+  const store = new Map();
+  const mockStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, v),
+    removeItem: (k) => store.delete(k)
+  };
+
+  assert.strictEqual(loadSharedKcsMixData(mockStorage), null);
+
+  const saved = saveSharedKcsMixData(
+    {
+      fileName: 'kcs-sample.xlsx',
+      sheetName: 'KCS MIX',
+      matchedColumns: ['Fam 1+', 'Hex 1+'],
+      rows: [{ rowNumber: 2, label: 'Dòng 2 — Fam1+: 25.4', values: { cd_test1_fam_ket_qua: '25.4' } }]
+    },
+    mockStorage
+  );
+  assert.strictEqual(saved, true);
+  assert(store.has(SHARED_EXCEL_STORAGE_KEY), 'Must store under SHARED_EXCEL_STORAGE_KEY');
+
+  const loaded = loadSharedKcsMixData(mockStorage);
+  assert(loaded, 'Must load saved shared Excel data');
+  assert.strictEqual(loaded.fileName, 'kcs-sample.xlsx');
+  assert.strictEqual(loaded.rows.length, 1);
+  assert.strictEqual(loaded.rows[0].values.cd_test1_fam_ket_qua, '25.4');
+
+  assert.strictEqual(clearSharedKcsMixData(mockStorage), true);
+  assert.strictEqual(loadSharedKcsMixData(mockStorage), null);
+});
+
+test('MODULE BIỂU MẪU exposes /templates/excel and KcsMixExcelImporter reads shared Excel data', () => {
+  const excelPage = fs.readFileSync(path.join(root, 'app/templates/excel/page.js'), 'utf8');
+  assert(excelPage.includes('parseKcsMixExcel'), 'Excel module page must parse Excel');
+  assert(excelPage.includes('saveSharedKcsMixData'), 'Excel module page must save shared data');
+
+  const sidebar = fs.readFileSync(path.join(root, 'components/Sidebar.js'), 'utf8');
+  assert(sidebar.includes('/templates/excel'), 'Sidebar MODULE BIỂU MẪU must link to /templates/excel');
+
+  const templateList = fs.readFileSync(path.join(root, 'components/TemplateList.js'), 'utf8');
+  assert(templateList.includes('/templates/excel'), 'TemplateList must link to /templates/excel');
+
+  const importer = fs.readFileSync(path.join(root, 'components/KcsMixExcelImporter.js'), 'utf8');
+  assert(importer.includes('loadSharedKcsMixData'), 'Importer must load shared Excel data for each template');
+  assert(importer.includes('saveSharedKcsMixData'), 'Importer must update shared Excel data on upload');
 });
 
 console.log(`\nSummary: ${passed} PASS, ${failed} FAIL`);

@@ -115,6 +115,12 @@ export default function Sidebar() {
                   </Link>
                 </li>
               )}
+              <li className="nav-item">
+                <Link href="/templates/excel" className={`nav-link ${pathname === '/templates/excel' ? 'active' : ''}`}>
+                  <i className="bi bi-file-earmark-excel"></i>
+                  <span>Dữ Liệu Excel (KCS MIX)</span>
+                </Link>
+              </li>
             </ul>
           </>
         )}
