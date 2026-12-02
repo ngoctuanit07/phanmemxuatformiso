@@ -506,6 +506,22 @@ function buildFqcTableSpec(templateCode) {
 export function getFqcSupportedFieldKeys(templateCode) {
   const spec = buildFqcTableSpec(templateCode);
   const keys = new Set();
+  if (templateCode === 'FQC-012-01') {
+    for (const k of [
+      'so_phieu',
+      'ten_san_pham',
+      'ma_code',
+      'ngay_san_xuat',
+      'so_lot',
+      'han_su_dung',
+      'so_luong_san_xuat',
+      'so_luong_mau_lay',
+      'phieu_lay_mau',
+      'ngay_lay_mau'
+    ]) {
+      keys.add(k);
+    }
+  }
   if (!spec || !Array.isArray(spec.groups)) return keys;
   for (const g of spec.groups) {
     for (const t of g.tests || []) {

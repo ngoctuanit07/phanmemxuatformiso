@@ -8,7 +8,11 @@ import {
   SUPPORTED_EXCEL_EXTENSIONS,
   KCS_MIX_POSITIVE_COLUMNS,
   KCS_MIX_NEGATIVE_COLUMNS,
+  KCS_MIX_GENERAL_COLUMNS,
+  KCS_MIX_FQC012_POSITIVE_COLUMNS,
+  KCS_MIX_FQC012_NEGATIVE_COLUMNS,
   KCS_MIX_COLUMN_MAP,
+  extractKcsMixValuesForKeys,
   saveSharedKcsMixData,
   loadSharedKcsMixData
 } from '@/lib/excel-kcs-mix';
@@ -29,24 +33,33 @@ export function getKcsMixSupport(supportedFieldKeys) {
         : null;
 
   const hasFilter = keySet && keySet.size > 0;
+  const allPosCols = [...KCS_MIX_POSITIVE_COLUMNS, ...KCS_MIX_FQC012_POSITIVE_COLUMNS];
+  const allNegCols = [...KCS_MIX_NEGATIVE_COLUMNS, ...KCS_MIX_FQC012_NEGATIVE_COLUMNS];
+
   const supportedPosCols = hasFilter
-    ? KCS_MIX_POSITIVE_COLUMNS.filter((c) => keySet.has(c.fieldKey))
+    ? allPosCols.filter((c) => keySet.has(c.fieldKey))
     : KCS_MIX_POSITIVE_COLUMNS;
   const supportedNegCols = hasFilter
-    ? KCS_MIX_NEGATIVE_COLUMNS.filter((c) => keySet.has(c.fieldKey))
+    ? allNegCols.filter((c) => keySet.has(c.fieldKey))
     : KCS_MIX_NEGATIVE_COLUMNS;
+  const supportedGenCols = hasFilter
+    ? KCS_MIX_GENERAL_COLUMNS.filter((c) => keySet.has(c.fieldKey))
+    : KCS_MIX_GENERAL_COLUMNS;
 
   const supportedKeys = new Set([
     ...supportedPosCols.map((c) => c.fieldKey),
-    ...supportedNegCols.map((c) => c.fieldKey)
+    ...supportedNegCols.map((c) => c.fieldKey),
+    ...supportedGenCols.map((c) => c.fieldKey)
   ]);
 
   return {
-    supported: supportedPosCols.length > 0 || supportedNegCols.length > 0,
+    supported: supportedPosCols.length > 0 || supportedNegCols.length > 0 || supportedGenCols.length > 0,
     supportsPositive: supportedPosCols.length > 0,
     supportsNegative: supportedNegCols.length > 0,
+    supportsGeneral: supportedGenCols.length > 0,
     supportedPosCols,
     supportedNegCols,
+    supportedGenCols,
     supportedKeys
   };
 }
@@ -66,14 +79,11 @@ export default function KcsMixExcelImporter({
   const [selectedExcelRowIdx, setSelectedExcelRowIdx] = useState('');
   const [excelStatus, setExcelStatus] = useState(null);
 
-  const pickSupportedValues = (values) => {
-    const filtered = {};
-    for (const [k, v] of Object.entries(values || {})) {
-      if (kcsMixSupport.supportedKeys.has(k)) {
-        filtered[k] = v;
-      }
-    }
-    return filtered;
+  const pickSupportedValues = (rowOrValues) => {
+    const rowObj = rowOrValues && (rowOrValues.rawByHeader || rowOrValues.values)
+      ? rowOrValues
+      : { values: rowOrValues || {} };
+    return extractKcsMixValuesForKeys(rowObj, kcsMixSupport.supportedKeys);
   };
 
   useEffect(() => {
@@ -81,7 +91,7 @@ export default function KcsMixExcelImporter({
     if (!shared || !Array.isArray(shared.rows)) return;
 
     const supportedRows = shared.rows
-      .map((row) => ({ ...row, values: pickSupportedValues(row.values) }))
+      .map((row) => ({ ...row, values: pickSupportedValues(row) }))
       .filter((row) => Object.keys(row.values).length > 0);
 
     if (supportedRows.length > 0) {
@@ -103,13 +113,13 @@ export default function KcsMixExcelImporter({
     const matchedSet = new Set(matchedColumns || []);
     const missing = [];
     if (kcsMixSupport.supportsPositive) {
-      const posHeaders = kcsMixSupport.supportedPosCols.map((c) => c.header);
+      const posHeaders = kcsMixSupport.supportedPosCols.filter((c) => c.normalized).map((c) => c.header);
       if (posHeaders.some((h) => matchedSet.has(h))) {
         missing.push(...posHeaders.filter((h) => !matchedSet.has(h)));
       }
     }
     if (kcsMixSupport.supportsNegative) {
-      const negHeaders = kcsMixSupport.supportedNegCols.map((c) => c.header);
+      const negHeaders = kcsMixSupport.supportedNegCols.filter((c) => c.normalized).map((c) => c.header);
       if (negHeaders.some((h) => matchedSet.has(h))) {
         missing.push(...negHeaders.filter((h) => !matchedSet.has(h)));
       }
@@ -136,7 +146,7 @@ export default function KcsMixExcelImporter({
       const buffer = await file.arrayBuffer();
       const parsed = parseKcsMixExcel(buffer);
       const supportedRows = parsed.rows
-        .map((row) => ({ ...row, values: pickSupportedValues(row.values) }))
+        .map((row) => ({ ...row, values: pickSupportedValues(row) }))
         .filter((row) => Object.keys(row.values).length > 0);
 
       if (supportedRows.length === 0) {

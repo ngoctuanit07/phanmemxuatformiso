@@ -1,21 +1,17 @@
 {
-  "0": "package.json",
+  "0": "seed-fqc-forms.js",
   "1": "db.js",
   "2": "next",
   "3": "react",
   "4": "mysql2",
   "5": "templates/route.js",
   "6": "getCurrentUser",
-  "7": "dependencies",
+  "7": "package.json",
   "8": "scripts",
   "9": "fill/page.js",
   "10": "FqcTestingForm.js",
-  "11": "bcryptjs",
   "12": "test-scripts-regression.js",
-  "13": "bootstrap",
   "14": "test-order.cjs",
-  "15": "jsonwebtoken",
   "16": "jsconfig.json",
-  "17": "react-dom@^18.3.1",
   "19": "next.config.mjs"
 }

@@ -8,7 +8,7 @@ import {
   parseKcsMixExcel,
   isSupportedExcelFileName,
   SUPPORTED_EXCEL_EXTENSIONS,
-  KCS_MIX_COLUMN_MAP,
+  KCS_MIX_ALL_HEADER_SPECS,
   saveSharedKcsMixData,
   loadSharedKcsMixData,
   clearSharedKcsMixData
@@ -76,7 +76,7 @@ export default function ModuleExcelDataPage() {
   };
 
   const matchedColSpecs = sharedData
-    ? KCS_MIX_COLUMN_MAP.filter((col) => (sharedData.matchedColumns || []).includes(col.header))
+    ? KCS_MIX_ALL_HEADER_SPECS.filter((col) => (sharedData.matchedColumns || []).includes(col.header))
     : [];
 
   return (
@@ -210,21 +210,21 @@ export default function ModuleExcelDataPage() {
                 <tr>
                   <th style={{ width: '70px' }} className="text-center">Dòng</th>
                   <th style={{ minWidth: '220px' }}>Nhãn hiển thị</th>
-                  {matchedColSpecs.map((col) => (
-                    <th key={col.fieldKey} className="text-center">{col.header}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {sharedData.rows.map((row, idx) => (
-                  <tr key={`${row.rowNumber}-${idx}`}>
-                    <td className="text-center fw-semibold">{row.rowNumber}</td>
-                    <td>{row.label}</td>
                     {matchedColSpecs.map((col) => (
-                      <td key={col.fieldKey} className="text-center font-monospace">
-                        {row.values?.[col.fieldKey] ?? '-'}
-                      </td>
+                      <th key={col.normalized} className="text-center">{col.header}</th>
                     ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sharedData.rows.map((row, idx) => (
+                    <tr key={`${row.rowNumber}-${idx}`}>
+                      <td className="text-center fw-semibold">{row.rowNumber}</td>
+                      <td>{row.label}</td>
+                      {matchedColSpecs.map((col) => (
+                        <td key={col.normalized} className="text-center font-monospace">
+                          {row.rawByHeader?.[col.normalized] ?? '-'}
+                        </td>
+                      ))}
                   </tr>
                 ))}
               </tbody>
