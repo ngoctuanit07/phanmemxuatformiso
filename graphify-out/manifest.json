@@ -144,9 +144,9 @@
     "semantic_hash": "792a57a96e80838da56ec715e311656f"
   },
   "app/fill/page.js": {
-    "mtime": 1796111653.1341672,
-    "seen": 1796111755.2197902,
-    "ast_hash": "e65118cfbdfd16ea8cdb259daa94ceaa",
+    "mtime": 1796202060.632142,
+    "seen": 1796202137.2532823,
+    "ast_hash": "164f3bee6bfaa7d9bac6ca838c1c77c8",
     "semantic_hash": ""
   },
   "app/layout.js": {
@@ -282,9 +282,9 @@
     "semantic_hash": "115989adaa330d12ab128f07d38a62ff"
   },
   "components/FqcTestingForm.js": {
-    "mtime": 1796201207.925742,
-    "seen": 1796201373.2591577,
-    "ast_hash": "a0a11c7bf5fbd7066ece8475669c7ae4",
+    "mtime": 1796202060.6266627,
+    "seen": 1796202137.2533555,
+    "ast_hash": "18082449971de414fc7fa32e3655747f",
     "semantic_hash": ""
   },
   "components/LoadingSpinner.js": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "docs/ai/TASK_STATE.json": {
-    "mtime": 1796118460.5170746,
-    "seen": 1796118469.8321402,
-    "ast_hash": "d96f2cc6c4cd0cc644f3961ea461a814",
+    "mtime": 1796202129.2223992,
+    "seen": 1796202137.25338,
+    "ast_hash": "ef25db7b7bd5c5af15c84a1180132ce2",
     "semantic_hash": ""
   },
   "docs/engineering/gate-evidence.json": {
@@ -651,9 +651,9 @@
     "semantic_hash": ""
   },
   "docs/ai/SESSION_HANDOFF.md": {
-    "mtime": 1796118460.5193744,
-    "seen": 1796118469.8323185,
-    "ast_hash": "140f637585dd328be7e9912fdd1d56fb",
+    "mtime": 1796202129.874892,
+    "seen": 1796202137.253555,
+    "ast_hash": "2d92d1def7243091f295d4b17e44ba0a",
     "semantic_hash": ""
   },
   "docs/ai/TASK_SCHEMA_V8.md": {
@@ -987,15 +987,15 @@
     "semantic_hash": ""
   },
   "lib/excel-kcs-mix.js": {
-    "mtime": 1796201207.9168541,
-    "seen": 1796201373.259205,
-    "ast_hash": "b4f230bc9461b4b8c076ef6adb2addb8",
+    "mtime": 1796202060.623325,
+    "seen": 1796202137.2534099,
+    "ast_hash": "bae32110cce4626606494a99d0470928",
     "semantic_hash": ""
   },
   "scripts/test-excel-kcs-mix.js": {
-    "mtime": 1796201224.065493,
-    "seen": 1796201373.2592392,
-    "ast_hash": "78f490f12e2402fc834500398ed405b6",
+    "mtime": 1796202081.0160694,
+    "seen": 1796202137.2534502,
+    "ast_hash": "0b60ab0f05c454ca2a8372c73bd6c97d",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1005,9 +1005,9 @@
     "semantic_hash": ""
   },
   "components/KcsMixExcelImporter.js": {
-    "mtime": 1796201222.3061242,
-    "seen": 1796201373.2591605,
-    "ast_hash": "86affd22e8e1601ad35ebc415902e4aa",
+    "mtime": 1796202060.6296556,
+    "seen": 1796202137.2533588,
+    "ast_hash": "6ad5c44accd9b0aa597f3b4fec4685fc",
     "semantic_hash": ""
   },
   "app/templates/excel/page.js": {

@@ -11,6 +11,8 @@ import {
   KCS_MIX_GENERAL_COLUMNS,
   KCS_MIX_FQC012_POSITIVE_COLUMNS,
   KCS_MIX_FQC012_NEGATIVE_COLUMNS,
+  KCS_MIX_FQC005_V2_ASFV_POSITIVE_COLUMNS,
+  KCS_MIX_FQC005_V2_ASFV_NEGATIVE_COLUMNS,
   KCS_MIX_COLUMN_MAP,
   extractKcsMixValuesForKeys,
   saveSharedKcsMixData,
@@ -24,7 +26,7 @@ import {
  *
  * @param {Set<string>|string[]|null|undefined} supportedFieldKeys
  */
-export function getKcsMixSupport(supportedFieldKeys) {
+export function getKcsMixSupport(supportedFieldKeys, templateCode = null) {
   const keySet =
     supportedFieldKeys instanceof Set
       ? supportedFieldKeys
@@ -33,8 +35,14 @@ export function getKcsMixSupport(supportedFieldKeys) {
         : null;
 
   const hasFilter = keySet && keySet.size > 0;
-  const allPosCols = [...KCS_MIX_POSITIVE_COLUMNS, ...KCS_MIX_FQC012_POSITIVE_COLUMNS];
-  const allNegCols = [...KCS_MIX_NEGATIVE_COLUMNS, ...KCS_MIX_FQC012_NEGATIVE_COLUMNS];
+  const allPosCols =
+    templateCode === 'FQC-005-V2-ASFV'
+      ? KCS_MIX_FQC005_V2_ASFV_POSITIVE_COLUMNS
+      : [...KCS_MIX_POSITIVE_COLUMNS, ...KCS_MIX_FQC012_POSITIVE_COLUMNS];
+  const allNegCols =
+    templateCode === 'FQC-005-V2-ASFV'
+      ? KCS_MIX_FQC005_V2_ASFV_NEGATIVE_COLUMNS
+      : [...KCS_MIX_NEGATIVE_COLUMNS, ...KCS_MIX_FQC012_NEGATIVE_COLUMNS];
 
   const supportedPosCols = hasFilter
     ? allPosCols.filter((c) => keySet.has(c.fieldKey))
@@ -70,9 +78,10 @@ export function getKcsMixSupport(supportedFieldKeys) {
 export default function KcsMixExcelImporter({
   onBatchChange,
   supportedFieldKeys = null,
+  templateCode = null,
   className = 'mb-3'
 }) {
-  const kcsMixSupport = getKcsMixSupport(supportedFieldKeys);
+  const kcsMixSupport = getKcsMixSupport(supportedFieldKeys, templateCode);
   const excelInputRef = useRef(null);
   const [excelFileName, setExcelFileName] = useState('');
   const [excelRows, setExcelRows] = useState([]);
@@ -83,7 +92,7 @@ export default function KcsMixExcelImporter({
     const rowObj = rowOrValues && (rowOrValues.rawByHeader || rowOrValues.values)
       ? rowOrValues
       : { values: rowOrValues || {} };
-    return extractKcsMixValuesForKeys(rowObj, kcsMixSupport.supportedKeys);
+    return extractKcsMixValuesForKeys(rowObj, kcsMixSupport.supportedKeys, templateCode);
   };
 
   useEffect(() => {
@@ -213,7 +222,7 @@ export default function KcsMixExcelImporter({
                 {kcsMixSupport.supportsPositive && (
                   <span>
                     Chứng dương ({kcsMixSupport.supportedPosCols.map((c, i) => (
-                      <span key={c.header}>{i > 0 ? ', ' : ''}<code>{c.header}</code></span>
+                      <span key={c.fieldKey || `${c.header}-${i}`}>{i > 0 ? ', ' : ''}<code>{c.header}</code></span>
                     ))})
                   </span>
                 )}
@@ -221,7 +230,7 @@ export default function KcsMixExcelImporter({
                 {kcsMixSupport.supportsNegative && (
                   <span>
                     Chứng âm ({kcsMixSupport.supportedNegCols.map((c, i) => (
-                      <span key={c.header}>{i > 0 ? ', ' : ''}<code>{c.header}</code></span>
+                      <span key={c.fieldKey || `${c.header}-${i}`}>{i > 0 ? ', ' : ''}<code>{c.header}</code></span>
                     ))})
                   </span>
                 )}

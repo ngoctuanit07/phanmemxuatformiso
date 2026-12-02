@@ -529,6 +529,7 @@ function FillFormContent() {
                 {/* Shared KCS MIX Excel Importer (available in common form for all templates) */}
                 <KcsMixExcelImporter
                   key={currentTemplate.id || currentTemplate.code}
+                  templateCode={currentTemplate.code}
                   supportedFieldKeys={
                     FQC_TEMPLATE_CODES.has(currentTemplate.code)
                       ? getFqcSupportedFieldKeys(currentTemplate.code)
