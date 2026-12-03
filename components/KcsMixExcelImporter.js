@@ -15,6 +15,8 @@ import {
   KCS_MIX_FQC005_V2_ASFV_NEGATIVE_COLUMNS,
   KCS_MIX_FQC013_01_POSITIVE_COLUMNS,
   KCS_MIX_FQC013_01_NEGATIVE_COLUMNS,
+  KCS_MIX_FQC005_02_14STD_POSITIVE_COLUMNS,
+  KCS_MIX_FQC005_02_14STD_NEGATIVE_COLUMNS,
   KCS_MIX_COLUMN_MAP,
   extractKcsMixValuesForKeys,
   saveSharedKcsMixData,
@@ -42,13 +44,17 @@ export function getKcsMixSupport(supportedFieldKeys, templateCode = null) {
       ? KCS_MIX_FQC005_V2_ASFV_POSITIVE_COLUMNS
       : templateCode === 'FQC-013-01'
         ? KCS_MIX_FQC013_01_POSITIVE_COLUMNS
-        : [...KCS_MIX_POSITIVE_COLUMNS, ...KCS_MIX_FQC012_POSITIVE_COLUMNS];
+        : templateCode === 'FQC-005-02-14STD'
+          ? KCS_MIX_FQC005_02_14STD_POSITIVE_COLUMNS
+          : [...KCS_MIX_POSITIVE_COLUMNS, ...KCS_MIX_FQC012_POSITIVE_COLUMNS];
   const allNegCols =
     templateCode === 'FQC-005-V2-ASFV'
       ? KCS_MIX_FQC005_V2_ASFV_NEGATIVE_COLUMNS
       : templateCode === 'FQC-013-01'
         ? KCS_MIX_FQC013_01_NEGATIVE_COLUMNS
-        : [...KCS_MIX_NEGATIVE_COLUMNS, ...KCS_MIX_FQC012_NEGATIVE_COLUMNS];
+        : templateCode === 'FQC-005-02-14STD'
+          ? KCS_MIX_FQC005_02_14STD_NEGATIVE_COLUMNS
+          : [...KCS_MIX_NEGATIVE_COLUMNS, ...KCS_MIX_FQC012_NEGATIVE_COLUMNS];
 
   const supportedPosCols = hasFilter
     ? allPosCols.filter((c) => keySet.has(c.fieldKey))

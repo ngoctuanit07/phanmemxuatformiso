@@ -483,8 +483,31 @@
       ],
       "test_results": "npm run test:excel-kcs => 16 PASS, 0 FAIL; npm run build => exit 0",
       "next_action": "Kiểm thử thực tế nạp file Excel tại /templates/excel và chọn dòng dữ liệu trên form FQC-013-01."
+    },
+    {
+      "id": "BUGFIX-007",
+      "title": "Hỗ trợ map Dữ liệu Excel Dùng Chung (KCS MIX) cho template FQC-005-02-14STD (14STD)",
+      "status": "done",
+      "created": "2026-12-03",
+      "completed": "2026-12-03",
+      "root_cause": "Quét toàn bộ 11 template trên hệ thống (8 FQC + 3 thường) cho thấy chỉ template FQC-005-02-14STD (14STD, DQC-005, 15.0 µl, Chứng dương Test 1 Mix 1..4, Chứng âm Test 1-2 Mix 1..4) khớp cấu trúc form yêu cầu. Tuy nhiên: (1) lib/excel-kcs-mix.js thiếu các cột Mix 1..4 cho 14STD (Cy3 1+, Rox/Cy3/Cy5 3+, Fam/Rox/Cy3/Cy5 4+, Cy3/Cy5 1-, Fam/Rox/Cy3/Cy5 3-/4-, Cy3 4-, Fam 7, Cy3 5-, Cy5 7-, Fam 8-, Rox 6-, Cy3 6-, Cy5 8-) và nhánh FQC-005-02-14STD trong extractKcsMixValuesForKeys(); (2) components/KcsMixExcelImporter.js chưa xử lý riêng FQC-005-02-14STD trong getKcsMixSupport(); (3) getFqcSupportedFieldKeys('FQC-005-02-14STD') trong components/FqcTestingForm.js chưa bao gồm các trường Thông tin chung.",
+      "completed_steps": [
+        "Quét toàn bộ 11 template trong DB MySQL và components/FqcTestingForm.js, xác định FQC-005-02-14STD là template duy nhất khớp cấu trúc form yêu cầu",
+        "Bổ sung KCS_MIX_FQC005_02_14STD_POSITIVE_COLUMNS và KCS_MIX_FQC005_02_14STD_NEGATIVE_COLUMNS (gồm alias 'fam 7-' cho 'Fam 7'), cập nhật KCS_MIX_ALL_HEADER_SPECS và nhánh FQC-005-02-14STD trong extractKcsMixValuesForKeys() của lib/excel-kcs-mix.js",
+        "Cập nhật getKcsMixSupport() trong components/KcsMixExcelImporter.js cho FQC-005-02-14STD",
+        "Cập nhật getFqcSupportedFieldKeys('FQC-005-02-14STD') trong components/FqcTestingForm.js bao gồm các trường Thông tin chung",
+        "Thêm regression test cho FQC-005-02-14STD trong scripts/test-excel-kcs-mix.js (17/17 PASS) và chạy npm run build (exit 0)"
+      ],
+      "touched_files": [
+        "lib/excel-kcs-mix.js",
+        "components/KcsMixExcelImporter.js",
+        "components/FqcTestingForm.js",
+        "scripts/test-excel-kcs-mix.js"
+      ],
+      "test_results": "npm run test:excel-kcs => 17 PASS, 0 FAIL; npm run build => exit 0",
+      "next_action": "Kiểm thử thực tế nạp file Excel tại /templates/excel và chọn dòng dữ liệu trên form FQC-005-02-14STD."
     }
   ],
-  "last_updated_utc": "2026-12-02T09:15:00Z",
+  "last_updated_utc": "2026-12-03T01:53:00Z",
   "notes": "DB có đủ 11 bảng. REDESIGN-001..004 đã hoàn thành và build pass (21/21). Live browser Visual QA chưa chạy."
 }

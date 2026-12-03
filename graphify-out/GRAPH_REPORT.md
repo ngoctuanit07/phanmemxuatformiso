@@ -1,17 +1,17 @@
-# Graph Report - phanmemxuatformiso  (2026-12-02)
+# Graph Report - phanmemxuatformiso  (2026-12-03)
 
 ## Corpus Check
-- 86 files · ~95,346 words
+- 86 files · ~97,311 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 1, .7725edbd10a0426693e43de0e20eb7b7 1, .css 1)
 
 ## Summary
-- 420 nodes · 983 edges · 17 communities (14 shown, 3 thin omitted)
+- 422 nodes · 987 edges · 23 communities (16 shown, 7 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c4d19739`
+- Built from commit: `305ee24d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,11 +27,17 @@
 - scripts
 - fill/page.js
 - FqcTestingForm.js
-- test-no-suffix-regression.js
+- dependencies
+- test-scripts-regression.js
+- orders/page.js
 - test-order.cjs
+- bcryptjs
 - jsconfig.json
+- cookie@^1.0.1
 - middleware.js
 - next.config.mjs
+- docxtemplater
+- puppeteer-core
 
 ## God Nodes (most connected - your core abstractions)
 1. `getCurrentUser()` - 68 edges
@@ -60,23 +66,23 @@
 ## Import Cycles
 - None detected.
 
-## Communities (17 total, 3 thin omitted)
+## Communities (23 total, 7 thin omitted)
 
 ### Community 0 - "seed-fqc-forms.js"
 Cohesion: 0.23
 Nodes (18): buildFqc002Schema(), buildFqc003Schema(), buildFqc004Schema(), buildFqc005Schema(), buildFqc012Schema(), buildFqc013Schema(), buildFqc14StdSchema(), buildFqcAsfvSchema() (+10 more)
 
 ### Community 1 - "db.js"
-Cohesion: 0.07
-Nodes (33): dynamic, GET(), dynamic, GET(), dynamic, POST(), validateMagicBytes(), convertDocxToHtml() (+25 more)
+Cohesion: 0.06
+Nodes (38): dynamic, GET(), dynamic, GET(), dynamic, POST(), validateMagicBytes(), convertDocxToHtml() (+30 more)
 
 ### Community 2 - "layout.js"
 Cohesion: 0.22
 Nodes (8): metadata, RootLayout(), AppLayout(), BootstrapClient(), Navbar(), Sidebar(), bootstrap@^5.3.3, bootstrap
 
 ### Community 3 - "react"
-Cohesion: 0.09
-Nodes (27): FillSpecificTemplatePage(), LoginFormContent(), LoginPage(), OrdersContent(), OrdersPage(), Dashboard(), PrintLogsPage(), RecordsManagementPage() (+19 more)
+Cohesion: 0.10
+Nodes (25): FillSpecificTemplatePage(), LoginFormContent(), LoginPage(), Dashboard(), PrintLogsPage(), RecordsManagementPage(), RolesPermissionPage(), SettingsPage() (+17 more)
 
 ### Community 4 - "mysql2"
 Cohesion: 0.07
@@ -91,48 +97,56 @@ Cohesion: 0.08
 Nodes (73): dynamic, getClientIdentifier(), loginAttempts, POST(), dynamic, GET(), POST(), dynamic (+65 more)
 
 ### Community 7 - "package.json"
-Cohesion: 0.07
-Nodes (42): dependencies, bcryptjs@^2.4.3, bootstrap-icons@^1.11.3, cookie@^1.0.1, docx@^9.0.3, docxtemplater@^3.50.0, jsonwebtoken@^9.0.2, mammoth@^1.8.0 (+34 more)
+Cohesion: 0.16
+Nodes (16): devDependencies, @types/bcryptjs@^2.4.6, @types/jsonwebtoken@^9.0.7, @types/node@^20.17.0, @types/react@^18.3.11, @types/react-dom@^18.3.1, typescript@^5.6.3, name (+8 more)
 
 ### Community 8 - "scripts"
 Cohesion: 0.14
 Nodes (14): scripts, build, db:init, db:migrate:dept-no, db:migrate:user-permissions, db:seed, db:seed:fqc, dev (+6 more)
 
 ### Community 9 - "fill/page.js"
-Cohesion: 0.26
-Nodes (14): DEPARTMENT_OPTIONS, FillFormContent(), FillFormPage(), getCleanFieldLabel(), isDepartmentField(), isSoPhieuField(), buildFqcTableSpec(), buildMixRows() (+6 more)
+Cohesion: 0.29
+Nodes (13): DEPARTMENT_OPTIONS, FillFormContent(), FillFormPage(), getCleanFieldLabel(), isDepartmentField(), isSoPhieuField(), buildFqcTableSpec(), buildMixRows() (+5 more)
 
 ### Community 10 - "FqcTestingForm.js"
-Cohesion: 0.12
-Nodes (29): ModuleExcelDataPage(), getKcsMixSupport(), KcsMixExcelImporter(), clearSharedKcsMixData(), extractKcsMixValuesForKeys(), isSupportedExcelFileName(), KCS_MIX_ALL_HEADER_SPECS, KCS_MIX_FQC005_V2_ASFV_NEGATIVE_COLUMNS (+21 more)
-
-### Community 11 - "test-no-suffix-regression.js"
 Cohesion: 0.11
-Nodes (13): assert, fillDynamicPage, fillPage, fs, path, root, templateList, assert (+5 more)
+Nodes (31): ModuleExcelDataPage(), getKcsMixSupport(), KcsMixExcelImporter(), clearSharedKcsMixData(), extractKcsMixValuesForKeys(), isSupportedExcelFileName(), KCS_MIX_ALL_HEADER_SPECS, KCS_MIX_COLUMN_MAP (+23 more)
+
+### Community 11 - "dependencies"
+Cohesion: 0.12
+Nodes (17): dependencies, docx@^9.0.3, jsonwebtoken@^9.0.2, mammoth@^1.8.0, next@^14.2.15, pizzip@^3.1.7, @popperjs/core@^2.11.8, react@^18.3.1 (+9 more)
+
+### Community 12 - "test-scripts-regression.js"
+Cohesion: 0.17
+Nodes (8): { execSync }, initOrders, migrate, path, ROOT, seedDb, seedFqc, verifyTpl
 
 ### Community 14 - "test-order.cjs"
 Cohesion: 0.27
 Nodes (7): get(), http, post(), run(), http, request(), verifySecurity()
+
+### Community 15 - "bcryptjs"
+Cohesion: 0.33
+Nodes (4): bcryptjs@^2.4.3, bootstrap-icons@^1.11.3, bcryptjs, bootstrap-icons
 
 ### Community 16 - "jsconfig.json"
 Cohesion: 0.33
 Nodes (5): compilerOptions, baseUrl, paths, exclude, include
 
 ## Knowledge Gaps
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `getCurrentUser` to `db.js`, `layout.js`, `react`, `templates/route.js`, `package.json`, `fill/page.js`, `FqcTestingForm.js`, `middleware.js`, `logout/route.js`?**
-  _High betweenness centrality (0.356) - this node is a cross-community bridge._
+- **Why does `next` connect `getCurrentUser` to `db.js`, `layout.js`, `react`, `templates/route.js`, `package.json`, `fill/page.js`, `FqcTestingForm.js`, `dependencies`, `orders/page.js`, `middleware.js`, `logout/route.js`?**
+  _High betweenness centrality (0.357) - this node is a cross-community bridge._
 - **Should `db.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.07439613526570048 - nodes in this community are weakly interconnected._
-- **Why does `mysql2` connect `mysql2` to `seed-fqc-forms.js`, `db.js`, `getCurrentUser`, `package.json`, `test-no-suffix-regression.js`?**
-  _High betweenness centrality (0.170) - this node is a cross-community bridge._
+  _Cohesion score 0.062409288824383166 - nodes in this community are weakly interconnected._
+- **Why does `mysql2` connect `mysql2` to `seed-fqc-forms.js`, `db.js`, `getCurrentUser`, `package.json`?**
+  _High betweenness centrality (0.169) - this node is a cross-community bridge._
 - **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.09254901960784313 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `layout.js`, `templates/route.js`, `package.json`, `fill/page.js`, `FqcTestingForm.js`?**
+  _Cohesion score 0.10453283996299723 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `layout.js`, `templates/route.js`, `package.json`, `fill/page.js`, `FqcTestingForm.js`, `dependencies`, `orders/page.js`?**
   _High betweenness centrality (0.102) - this node is a cross-community bridge._
 - **Should `mysql2` be split into smaller, more focused modules?**
   _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._
