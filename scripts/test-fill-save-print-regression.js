@@ -67,5 +67,12 @@ test('saveFormRecord persists to /api/records (POST/PUT)', () => {
   assert(fillPage.includes('fetch(`/api/records/${savedRecord.id}`'), 'saveFormRecord must PUT to /api/records/${savedRecord.id}');
 });
 
+test('Print preview modal and preview button are disabled in app/fill/page.js', () => {
+  assert(!fillPage.includes('showPreviewModal'), 'showPreviewModal state/modal should be removed');
+  assert(!fillPage.includes('previewIframe'), 'previewIframe should be removed');
+  assert(!fillPage.includes('handlePreview'), 'handlePreview should be removed');
+  assert(!fillPage.includes('Xem Trước Bản In (PDF Preview)'), 'Preview button should be removed');
+});
+
 console.log(`\nSummary: ${passed} PASS, ${failed} FAIL`);
 process.exit(failed > 0 ? 1 : 0);

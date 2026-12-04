@@ -65,8 +65,6 @@ function FillFormContent() {
   const [printing, setPrinting] = useState(false);
   const [savedRecord, setSavedRecord] = useState(null);
   const [alertInfo, setAlertInfo] = useState(null);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState('');
 
   // Product picker states
   const [showProductModal, setShowProductModal] = useState(false);
@@ -334,7 +332,6 @@ function FillFormContent() {
 
     try {
       const printUrl = `/api/records/${recordId}/print`;
-      setPreviewUrl(printUrl);
 
       // Trigger local browser printer dialog directly
       if (printIframeRef.current) {
@@ -345,30 +342,20 @@ function FillFormContent() {
               printIframeRef.current.contentWindow.focus();
               printIframeRef.current.contentWindow.print();
             } catch (printErr) {
-              console.warn('Silent print blocked by browser sandbox, opening print preview modal:', printErr);
-              setShowPreviewModal(true);
+              console.warn('Silent print blocked by browser sandbox, opening print URL in new tab:', printErr);
+              window.open(printUrl, '_blank');
             }
             setPrinting(false);
           }, 600);
         };
       } else {
-        // Fallback: open print preview modal
-        setShowPreviewModal(true);
+        window.open(printUrl, '_blank');
         setPrinting(false);
       }
     } catch (err) {
       console.error(err);
-      setShowPreviewModal(true);
+      setAlertInfo({ type: 'danger', message: 'Lỗi khi gửi lệnh in: ' + err.message });
       setPrinting(false);
-    }
-  };
-
-  // Open Preview Modal
-  const handlePreview = async () => {
-    const recordId = await saveFormRecord();
-    if (recordId) {
-      setPreviewUrl(`/api/records/${recordId}/print`);
-      setShowPreviewModal(true);
     }
   };
 
@@ -706,16 +693,6 @@ function FillFormContent() {
                     </button>
                   )}
 
-                  {/* Preview Action */}
-                  <button
-                    type="button"
-                    className="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2 py-2"
-                    onClick={handlePreview}
-                  >
-                    <i className="bi bi-eye"></i>
-                    <span>Xem Trước Bản In (PDF Preview)</span>
-                  </button>
-
                   {savedRecord && (
                     <div className="btn-group w-100" role="group">
                       <a
@@ -753,58 +730,6 @@ function FillFormContent() {
                     <li>Tự động ghi nhận nhật ký vào bảng <code>print_logs</code> trong CSDL MySQL.</li>
                   </ul>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* PDF / Print Preview Modal */}
-      {showPreviewModal && (
-        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}>
-          <div className="modal-dialog modal-xl modal-dialog-centered" style={{ height: '90vh' }}>
-            <div className="modal-content h-100 shadow-lg border-0">
-              <div className="modal-header bg-dark text-white py-2">
-                <h6 className="modal-title fw-bold d-flex align-items-center gap-2">
-                  <i className="bi bi-file-earmark-pdf-fill text-danger"></i>
-                  Xem Trước Bản In - Khổ Giấy A4
-                </h6>
-                <div className="d-flex gap-2 ms-auto me-2">
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-warning text-dark fw-bold d-flex align-items-center gap-1"
-                    onClick={() => {
-                      const iframe = document.getElementById('previewIframe');
-                      if (iframe) {
-                        iframe.contentWindow.focus();
-                        iframe.contentWindow.print();
-                      }
-                    }}
-                  >
-                    <i className="bi bi-printer-fill"></i> In Ra Máy In Local Ngay
-                  </button>
-                  {savedRecord && (
-                    <a
-                      href={`/api/records/${savedRecord.id}/export?format=docx`}
-                      className="btn btn-sm btn-outline-light d-flex align-items-center gap-1"
-                    >
-                      <i className="bi bi-download"></i> Tải Word
-                    </a>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="btn-close btn-close-white"
-                  onClick={() => setShowPreviewModal(false)}
-                ></button>
-              </div>
-              <div className="modal-body p-0 bg-secondary bg-opacity-10 h-100">
-                <iframe
-                  id="previewIframe"
-                  src={previewUrl}
-                  className="w-100 h-100 border-0"
-                  title="Xem Trước Biểu Mẫu PDF"
-                />
               </div>
             </div>
           </div>

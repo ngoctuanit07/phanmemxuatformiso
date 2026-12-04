@@ -507,6 +507,10 @@ export function getFqcSupportedFieldKeys(templateCode) {
   const spec = buildFqcTableSpec(templateCode);
   const keys = new Set();
   if (
+    templateCode === 'FQC-002-02' ||
+    templateCode === 'FQC-003-02' ||
+    templateCode === 'FQC-004-02' ||
+    templateCode === 'FQC-005-02' ||
     templateCode === 'FQC-012-01' ||
     templateCode === 'FQC-005-V2-ASFV' ||
     templateCode === 'FQC-013-01' ||

@@ -144,9 +144,9 @@
     "semantic_hash": "792a57a96e80838da56ec715e311656f"
   },
   "app/fill/page.js": {
-    "mtime": 1796202060.632142,
-    "seen": 1796202137.2532823,
-    "ast_hash": "164f3bee6bfaa7d9bac6ca838c1c77c8",
+    "mtime": 1796360033.3106863,
+    "seen": 1796360128.712961,
+    "ast_hash": "b53c493bc4c43626c577db617a57601a",
     "semantic_hash": ""
   },
   "app/layout.js": {
@@ -282,9 +282,9 @@
     "semantic_hash": "115989adaa330d12ab128f07d38a62ff"
   },
   "components/FqcTestingForm.js": {
-    "mtime": 1796262688.2316797,
-    "seen": 1796262800.0265033,
-    "ast_hash": "7dc901b01f262e6a27055f1eb1a7e62b",
+    "mtime": 1796342232.845288,
+    "seen": 1796342246.6803641,
+    "ast_hash": "12e43737da1fe09c3e1329fac2f2aeb0",
     "semantic_hash": ""
   },
   "components/LoadingSpinner.js": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "docs/ai/TASK_STATE.json": {
-    "mtime": 1796262766.5739617,
-    "seen": 1796262800.026516,
-    "ast_hash": "7b5b2f5224b16a2140541639c201817d",
+    "mtime": 1796360108.8613656,
+    "seen": 1796360128.713195,
+    "ast_hash": "37d2d6c8dd334fc945a3b5009c36a9a1",
     "semantic_hash": ""
   },
   "docs/engineering/gate-evidence.json": {
@@ -483,9 +483,9 @@
     "semantic_hash": "8fdd3c305cfff9edbbbb6bc277b84f00"
   },
   "scripts/test-fill-save-print-regression.js": {
-    "mtime": 1795576963.8320565,
-    "seen": 1795577133.7399175,
-    "ast_hash": "b81c8ddfb6d71c6762fedaf5ddfb091c",
+    "mtime": 1796360033.3502996,
+    "seen": 1796360128.7133448,
+    "ast_hash": "826485f8da0d777cfeb3c138d26e1ad1",
     "semantic_hash": ""
   },
   ".agents/skills/buyer-installation-qa/SKILL.md": {
@@ -651,9 +651,9 @@
     "semantic_hash": ""
   },
   "docs/ai/SESSION_HANDOFF.md": {
-    "mtime": 1796262766.5749605,
-    "seen": 1796262800.0266066,
-    "ast_hash": "674b185850840241ca46d6cd7cb2bfaa",
+    "mtime": 1796360108.8625073,
+    "seen": 1796360128.713553,
+    "ast_hash": "0101b51d19c59928f3edfb384454fba4",
     "semantic_hash": ""
   },
   "docs/ai/TASK_SCHEMA_V8.md": {
@@ -987,15 +987,15 @@
     "semantic_hash": ""
   },
   "lib/excel-kcs-mix.js": {
-    "mtime": 1796262688.1988738,
-    "seen": 1796262800.0265312,
-    "ast_hash": "f8bc773ee699df78fbcc21e328e4d1b7",
+    "mtime": 1796342232.837577,
+    "seen": 1796342246.6804693,
+    "ast_hash": "3c939f774e758cbcec67456f4f6c1d32",
     "semantic_hash": ""
   },
   "scripts/test-excel-kcs-mix.js": {
-    "mtime": 1796262688.2358308,
-    "seen": 1796262800.0265512,
-    "ast_hash": "851d7b839182af33b9f14a52092c97d1",
+    "mtime": 1796342232.8495252,
+    "seen": 1796342246.6805449,
+    "ast_hash": "6b117572f8840ce76f030b3d63550272",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1005,9 +1005,9 @@
     "semantic_hash": ""
   },
   "components/KcsMixExcelImporter.js": {
-    "mtime": 1796262688.2290244,
-    "seen": 1796262800.0265057,
-    "ast_hash": "b802894a1f4a27e12d9ccacf783edcb0",
+    "mtime": 1796342232.8402953,
+    "seen": 1796342246.6803706,
+    "ast_hash": "a7f9873874a40742a83c16b09821f71c",
     "semantic_hash": ""
   },
   "app/templates/excel/page.js": {

@@ -543,5 +543,298 @@ test('Maps general info and Mix 1..4 Positive & Negative Control for FQC-005-02-
   assert(importer.includes("templateCode === 'FQC-005-02-14STD'"), 'KcsMixExcelImporter must handle FQC-005-02-14STD');
 });
 
+test('Maps general info and Fam/Hex Positive (Test 1-3) & Negative (Test 1-2) Control for FQC-002-02', () => {
+  const buf = buildWorkbookBuffer([
+    {
+      name: 'KCS MIX',
+      rows: [
+        [
+          'SỐ PHIẾU LM', 'TÊN KIT', 'CODE', 'NGÀY SX', 'SỐ LÔ', 'HẠN SD', 'SL SX', 'SL MẪU LẤY', 'NGÀY LẤY MẪU',
+          'Fam 1+', 'Hex 1+', 'Rox 1+',
+          'Fam 2+', 'Hex 2+',
+          'Fam 3+', 'Hex 3+',
+          'Fam 1-', 'Hex 1-', 'Rox 1-',
+          'Fam 2-', 'Hex 2-', 'Rox 2-'
+        ],
+        [
+          '091026-03/PQCCPDT', 'Bán thành phẩm Test Kit', 'DT-002', '08/10/26', 'LOT261001', '08/10/27', '1000', '10', '09/10/26',
+          '25.80', '26.10', '99.99',
+          '26.05', '26.40',
+          '25.95', '26.20',
+          'No', '27.15', 'No',
+          'No', '27.30', 'No'
+        ]
+      ]
+    }
+  ]);
+
+  const parsed = parseKcsMixExcel(buf);
+  assert.strictEqual(parsed.rows.length, 1);
+
+  const fqc002Keys = [
+    'so_phieu', 'ten_san_pham', 'ma_code', 'ngay_san_xuat', 'so_lot', 'han_su_dung',
+    'so_luong_san_xuat', 'so_luong_mau_lay', 'phieu_lay_mau', 'ngay_lay_mau',
+    'cd_test1_fam_ket_qua', 'cd_test1_hex_ket_qua',
+    'cd_test2_fam_ket_qua', 'cd_test2_hex_ket_qua',
+    'cd_test3_fam_ket_qua', 'cd_test3_hex_ket_qua',
+    'ca_test1_fam_ket_qua', 'ca_test1_hex_ket_qua',
+    'ca_test2_fam_ket_qua', 'ca_test2_hex_ket_qua'
+  ];
+
+  const mapped = extractKcsMixValuesForKeys(parsed.rows[0], fqc002Keys, 'FQC-002-02');
+  assert.strictEqual(mapped.so_phieu, '091026-03/PQCCPDT');
+  assert.strictEqual(mapped.ten_san_pham, 'Bán thành phẩm Test Kit');
+  assert.strictEqual(mapped.ma_code, 'DT-002');
+  assert.strictEqual(mapped.ngay_san_xuat, '08/10/26');
+  assert.strictEqual(mapped.so_lot, 'LOT261001');
+  assert.strictEqual(mapped.han_su_dung, '08/10/27');
+  assert.strictEqual(mapped.so_luong_san_xuat, '1000');
+  assert.strictEqual(mapped.so_luong_mau_lay, '10');
+  assert.strictEqual(mapped.phieu_lay_mau, '091026-03');
+  assert.strictEqual(mapped.ngay_lay_mau, '09/10/26');
+
+  assert.strictEqual(mapped.cd_test1_fam_ket_qua, '25.80');
+  assert.strictEqual(mapped.cd_test1_hex_ket_qua, '26.10');
+  assert.strictEqual(mapped.cd_test2_fam_ket_qua, '26.05');
+  assert.strictEqual(mapped.cd_test2_hex_ket_qua, '26.40');
+  assert.strictEqual(mapped.cd_test3_fam_ket_qua, '25.95');
+  assert.strictEqual(mapped.cd_test3_hex_ket_qua, '26.20');
+
+  assert.strictEqual(mapped.ca_test1_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test1_hex_ket_qua, '27.15');
+  assert.strictEqual(mapped.ca_test2_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test2_hex_ket_qua, '27.30');
+
+  assert.strictEqual(mapped.cd_test1_rox_ket_qua, undefined);
+  assert.strictEqual(mapped.ca_test1_rox_ket_qua, undefined);
+  assert.strictEqual(mapped.ca_test2_rox_ket_qua, undefined);
+
+  const fqcForm = fs.readFileSync(path.join(root, 'components/FqcTestingForm.js'), 'utf8');
+  assert(fqcForm.includes("templateCode === 'FQC-002-02'"), 'FqcTestingForm must include general keys for FQC-002-02');
+});
+
+test('Maps general info and Mix A/B/C Positive (Test 1-3) & Negative (Test 1-2) Control for FQC-003-02', () => {
+  const buf = buildWorkbookBuffer([
+    {
+      name: 'KCS MIX',
+      rows: [
+        [
+          'SỐ PHIẾU LM', 'TÊN KIT', 'CODE', 'NGÀY SX', 'SỐ LÔ', 'HẠN SD', 'SL SX', 'SL MẪU LẤY', 'NGÀY LẤY MẪU',
+          'Fam 1+', 'Fam 2+', 'Fam 3+', 'Fam 4+',
+          'Fam 1-', 'Fam 2-', 'Fam 3-', 'Fam 5-', 'Fam 6-', 'Fam 7-'
+        ],
+        [
+          '101026-01/PQCCPDT', 'HBV GENOTYPE Mix', 'DT-003', '09/10/26', 'LOT261002', '09/10/27', '500', '5', '10/10/26',
+          '25.50', '26.10', '25.80', '26.25',
+          'No', 'No', 'No', 'No', 'No', 'No'
+        ]
+      ]
+    }
+  ]);
+
+  const parsed = parseKcsMixExcel(buf);
+  assert.strictEqual(parsed.rows.length, 1);
+
+  const fqc003Keys = [
+    'so_phieu', 'ten_san_pham', 'ma_code', 'ngay_san_xuat', 'so_lot', 'han_su_dung',
+    'so_luong_san_xuat', 'so_luong_mau_lay', 'phieu_lay_mau', 'ngay_lay_mau',
+    'cd_test1_mixa_fam_ket_qua', 'cd_test1_mixb_fam_ket_qua', 'cd_test1_mixc_fam_ket_qua',
+    'cd_test2_mixa_fam_ket_qua', 'cd_test2_mixb_fam_ket_qua', 'cd_test2_mixc_fam_ket_qua',
+    'cd_test3_mixa_fam_ket_qua', 'cd_test3_mixb_fam_ket_qua', 'cd_test3_mixc_fam_ket_qua',
+    'ca_test1_mixa_fam_ket_qua', 'ca_test1_mixb_fam_ket_qua', 'ca_test1_mixc_fam_ket_qua',
+    'ca_test2_mixa_fam_ket_qua', 'ca_test2_mixb_fam_ket_qua', 'ca_test2_mixc_fam_ket_qua'
+  ];
+
+  const mapped = extractKcsMixValuesForKeys(parsed.rows[0], fqc003Keys, 'FQC-003-02');
+  assert.strictEqual(mapped.so_phieu, '101026-01/PQCCPDT');
+  assert.strictEqual(mapped.ten_san_pham, 'HBV GENOTYPE Mix');
+  assert.strictEqual(mapped.ma_code, 'DT-003');
+  assert.strictEqual(mapped.ngay_san_xuat, '09/10/26');
+  assert.strictEqual(mapped.so_lot, 'LOT261002');
+  assert.strictEqual(mapped.han_su_dung, '09/10/27');
+  assert.strictEqual(mapped.so_luong_san_xuat, '500');
+  assert.strictEqual(mapped.so_luong_mau_lay, '5');
+  assert.strictEqual(mapped.phieu_lay_mau, '101026-01');
+  assert.strictEqual(mapped.ngay_lay_mau, '10/10/26');
+
+  assert.strictEqual(mapped.cd_test1_mixa_fam_ket_qua, '25.50');
+  assert.strictEqual(mapped.cd_test1_mixb_fam_ket_qua, '26.10');
+  assert.strictEqual(mapped.cd_test1_mixc_fam_ket_qua, '25.80');
+  assert.strictEqual(mapped.cd_test2_mixa_fam_ket_qua, '26.25');
+  assert.strictEqual(mapped.cd_test2_mixb_fam_ket_qua, '26.25');
+  assert.strictEqual(mapped.cd_test2_mixc_fam_ket_qua, '26.25');
+  assert.strictEqual(mapped.cd_test3_mixa_fam_ket_qua, '26.25');
+  assert.strictEqual(mapped.cd_test3_mixb_fam_ket_qua, '26.25');
+  assert.strictEqual(mapped.cd_test3_mixc_fam_ket_qua, '26.25');
+
+  assert.strictEqual(mapped.ca_test1_mixa_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test1_mixb_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test1_mixc_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test2_mixa_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test2_mixb_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test2_mixc_fam_ket_qua, 'No');
+
+  const fqcForm = fs.readFileSync(path.join(root, 'components/FqcTestingForm.js'), 'utf8');
+  assert(fqcForm.includes("templateCode === 'FQC-003-02'"), 'FqcTestingForm must include general keys for FQC-003-02');
+
+  const importer = fs.readFileSync(path.join(root, 'components/KcsMixExcelImporter.js'), 'utf8');
+  assert(importer.includes("templateCode === 'FQC-003-02'"), 'KcsMixExcelImporter must handle FQC-003-02');
+});
+
+test('Maps general info and Mix 1.6 / Mix 2.3 Positive (Test 1-3) & Negative (Test 1-2) Control for FQC-004-02', () => {
+  const buf = buildWorkbookBuffer([
+    {
+      name: 'KCS MIX',
+      rows: [
+        [
+          'SỐ PHIẾU LM', 'TÊN KIT', 'CODE', 'NGÀY SX', 'SỐ LÔ', 'HẠN SD', 'SL SX', 'SL MẪU LẤY', 'NGÀY LẤY MẪU',
+          'Fam 1+', 'Hex 1+', 'Fam 2+', 'Hex 2+', 'Fam 3+', 'Hex 3+', 'Fam 4+', 'Hex 4+',
+          'Fam 1-', 'Hex 1-', 'Fam 2-', 'Hex 2-', 'Fam 5-', 'Hex 3-', 'Fam 6-', 'Hex 4-'
+        ],
+        [
+          '111026-02/PQCCPDT', 'HCV GENOTYPE Mix', 'DT-004', '10/10/26', 'LOT261004', '10/10/27', '800', '8', '11/10/26',
+          '25.10', '25.20', '25.30', '25.40', '25.50', '25.60', '25.70', '25.80',
+          'No', '26.10', 'No', '26.20', 'No', '26.30', 'No', '26.40'
+        ]
+      ]
+    }
+  ]);
+
+  const parsed = parseKcsMixExcel(buf);
+  assert.strictEqual(parsed.rows.length, 1);
+
+  const fqc004Keys = [
+    'so_phieu', 'ten_san_pham', 'ma_code', 'ngay_san_xuat', 'so_lot', 'han_su_dung',
+    'so_luong_san_xuat', 'so_luong_mau_lay', 'phieu_lay_mau', 'ngay_lay_mau',
+    'cd_test1_m16_fam_ket_qua', 'cd_test1_m16_hex_ket_qua', 'cd_test1_m23_fam_ket_qua', 'cd_test1_m23_hex_ket_qua',
+    'cd_test2_m16_fam_ket_qua', 'cd_test2_m16_hex_ket_qua', 'cd_test2_m23_fam_ket_qua', 'cd_test2_m23_hex_ket_qua',
+    'cd_test3_m16_fam_ket_qua', 'cd_test3_m16_hex_ket_qua', 'cd_test3_m23_fam_ket_qua', 'cd_test3_m23_hex_ket_qua',
+    'ca_test1_m16_fam_ket_qua', 'ca_test1_m16_hex_ket_qua', 'ca_test1_m23_fam_ket_qua', 'ca_test1_m23_hex_ket_qua',
+    'ca_test2_m16_fam_ket_qua', 'ca_test2_m16_hex_ket_qua', 'ca_test2_m23_fam_ket_qua', 'ca_test2_m23_hex_ket_qua'
+  ];
+
+  const mapped = extractKcsMixValuesForKeys(parsed.rows[0], fqc004Keys, 'FQC-004-02');
+  assert.strictEqual(mapped.so_phieu, '111026-02/PQCCPDT');
+  assert.strictEqual(mapped.ten_san_pham, 'HCV GENOTYPE Mix');
+  assert.strictEqual(mapped.ma_code, 'DT-004');
+  assert.strictEqual(mapped.ngay_san_xuat, '10/10/26');
+  assert.strictEqual(mapped.so_lot, 'LOT261004');
+  assert.strictEqual(mapped.han_su_dung, '10/10/27');
+  assert.strictEqual(mapped.so_luong_san_xuat, '800');
+  assert.strictEqual(mapped.so_luong_mau_lay, '8');
+  assert.strictEqual(mapped.phieu_lay_mau, '111026-02');
+  assert.strictEqual(mapped.ngay_lay_mau, '11/10/26');
+
+  assert.strictEqual(mapped.cd_test1_m16_fam_ket_qua, '25.10');
+  assert.strictEqual(mapped.cd_test1_m16_hex_ket_qua, '25.20');
+  assert.strictEqual(mapped.cd_test1_m23_fam_ket_qua, '25.30');
+  assert.strictEqual(mapped.cd_test1_m23_hex_ket_qua, '25.40');
+  assert.strictEqual(mapped.cd_test2_m16_fam_ket_qua, '25.50');
+  assert.strictEqual(mapped.cd_test2_m16_hex_ket_qua, '25.60');
+  assert.strictEqual(mapped.cd_test2_m23_fam_ket_qua, '25.70');
+  assert.strictEqual(mapped.cd_test2_m23_hex_ket_qua, '25.80');
+  assert.strictEqual(mapped.cd_test3_m16_fam_ket_qua, '25.70');
+  assert.strictEqual(mapped.cd_test3_m16_hex_ket_qua, '25.80');
+  assert.strictEqual(mapped.cd_test3_m23_fam_ket_qua, '25.70');
+  assert.strictEqual(mapped.cd_test3_m23_hex_ket_qua, '25.80');
+
+  assert.strictEqual(mapped.ca_test1_m16_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test1_m16_hex_ket_qua, '26.10');
+  assert.strictEqual(mapped.ca_test1_m23_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test1_m23_hex_ket_qua, '26.20');
+  assert.strictEqual(mapped.ca_test2_m16_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test2_m16_hex_ket_qua, '26.30');
+  assert.strictEqual(mapped.ca_test2_m23_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test2_m23_hex_ket_qua, '26.40');
+
+  const fqcForm = fs.readFileSync(path.join(root, 'components/FqcTestingForm.js'), 'utf8');
+  assert(fqcForm.includes("templateCode === 'FQC-004-02'"), 'FqcTestingForm must include general keys for FQC-004-02');
+
+  const importer = fs.readFileSync(path.join(root, 'components/KcsMixExcelImporter.js'), 'utf8');
+  assert(importer.includes("templateCode === 'FQC-004-02'"), 'KcsMixExcelImporter must handle FQC-004-02');
+});
+
+test('Maps general info and Mix 1/1.6 & Mix 2/2.3 Positive (Test 1-3) & Negative (Test 1-2) Control for FQC-005-02', () => {
+  const buf = buildWorkbookBuffer([
+    {
+      name: 'KCS MIX',
+      rows: [
+        [
+          'SỐ PHIẾU LM', 'TÊN KIT', 'CODE', 'NGÀY SX', 'SỐ LÔ', 'HẠN SD', 'SL SX', 'SL MẪU LẤY', 'NGÀY LẤY MẪU',
+          'Fam 1+', 'Rox 1+', 'Hex 1+', 'Cy3 1+', 'Cy5 1+',
+          'Fam 2+', 'Rox 2+', 'Hex 2+', 'Cy3 2+', 'Cy5 2+',
+          'Fam 3+', 'Rox 3+', 'Hex 3+', 'Cy3 3+', 'Cy5 3+',
+          'Fam 1-', 'Rox 1-', 'Hex 1-', 'Cy3 1-', 'Cy5 1-',
+          'Fam 5-', 'Rox 4-', 'Hex 4-', 'Cy3 5-', 'Cy5 6-'
+        ],
+        [
+          '121026-01/PQCCPDT', 'NGN/CHT/GV/TV Mix', 'DT-005', '11/10/26', 'LOT261005', '11/10/27', '1200', '12', '12/10/26',
+          '22.10', '22.20', '22.30', '22.40', '22.50',
+          '22.11', '22.21', '22.31', '22.41', '22.51',
+          '22.12', '22.22', '22.32', '22.42', '22.52',
+          'No', 'No', '25.10', 'No', 'No',
+          'No', 'No', '25.20', 'No', 'No'
+        ]
+      ]
+    }
+  ]);
+
+  const parsed = parseKcsMixExcel(buf);
+  const fqc005Keys = [
+    'so_phieu', 'ten_san_pham', 'ma_code', 'ngay_san_xuat', 'so_lot', 'han_su_dung',
+    'so_luong_san_xuat', 'so_luong_mau_lay', 'phieu_lay_mau', 'ngay_lay_mau',
+    'cd_test1_fam_ket_qua', 'cd_test1_rox_ket_qua', 'cd_test1_hex_ket_qua', 'cd_test1_cy3_ket_qua', 'cd_test1_cy5_ket_qua',
+    'cd_test2_fam_ket_qua', 'cd_test2_rox_ket_qua', 'cd_test2_hex_ket_qua', 'cd_test2_cy3_ket_qua', 'cd_test2_cy5_ket_qua',
+    'cd_test3_fam_ket_qua', 'cd_test3_rox_ket_qua', 'cd_test3_hex_ket_qua', 'cd_test3_cy3_ket_qua', 'cd_test3_cy5_ket_qua',
+    'ca_test1_fam_ket_qua', 'ca_test1_rox_ket_qua', 'ca_test1_hex_ket_qua', 'ca_test1_cy3_ket_qua', 'ca_test1_cy5_ket_qua',
+    'ca_test2_fam_ket_qua', 'ca_test2_rox_ket_qua', 'ca_test2_hex_ket_qua', 'ca_test2_cy3_ket_qua', 'ca_test2_cy5_ket_qua'
+  ];
+
+  const mapped = extractKcsMixValuesForKeys(parsed.rows[0], fqc005Keys, 'FQC-005-02');
+  assert.strictEqual(mapped.so_phieu, '121026-01/PQCCPDT');
+  assert.strictEqual(mapped.ten_san_pham, 'NGN/CHT/GV/TV Mix');
+  assert.strictEqual(mapped.ma_code, 'DT-005');
+  assert.strictEqual(mapped.ngay_san_xuat, '11/10/26');
+  assert.strictEqual(mapped.so_lot, 'LOT261005');
+  assert.strictEqual(mapped.han_su_dung, '11/10/27');
+  assert.strictEqual(mapped.so_luong_san_xuat, '1200');
+  assert.strictEqual(mapped.so_luong_mau_lay, '12');
+  assert.strictEqual(mapped.phieu_lay_mau, '121026-01');
+  assert.strictEqual(mapped.ngay_lay_mau, '12/10/26');
+
+  assert.strictEqual(mapped.cd_test1_fam_ket_qua, '22.10');
+  assert.strictEqual(mapped.cd_test1_rox_ket_qua, '22.20');
+  assert.strictEqual(mapped.cd_test1_hex_ket_qua, '22.30');
+  assert.strictEqual(mapped.cd_test1_cy3_ket_qua, '22.40');
+  assert.strictEqual(mapped.cd_test1_cy5_ket_qua, '22.50');
+  assert.strictEqual(mapped.cd_test2_fam_ket_qua, '22.11');
+  assert.strictEqual(mapped.cd_test2_rox_ket_qua, '22.21');
+  assert.strictEqual(mapped.cd_test2_hex_ket_qua, '22.31');
+  assert.strictEqual(mapped.cd_test2_cy3_ket_qua, '22.41');
+  assert.strictEqual(mapped.cd_test2_cy5_ket_qua, '22.51');
+  assert.strictEqual(mapped.cd_test3_fam_ket_qua, '22.12');
+  assert.strictEqual(mapped.cd_test3_rox_ket_qua, '22.22');
+  assert.strictEqual(mapped.cd_test3_hex_ket_qua, '22.32');
+  assert.strictEqual(mapped.cd_test3_cy3_ket_qua, '22.42');
+  assert.strictEqual(mapped.cd_test3_cy5_ket_qua, '22.52');
+
+  assert.strictEqual(mapped.ca_test1_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test1_rox_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test1_hex_ket_qua, '25.10');
+  assert.strictEqual(mapped.ca_test1_cy3_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test1_cy5_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test2_fam_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test2_rox_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test2_hex_ket_qua, '25.20');
+  assert.strictEqual(mapped.ca_test2_cy3_ket_qua, 'No');
+  assert.strictEqual(mapped.ca_test2_cy5_ket_qua, 'No');
+
+  const fqcForm = fs.readFileSync(path.join(root, 'components/FqcTestingForm.js'), 'utf8');
+  assert(fqcForm.includes("templateCode === 'FQC-005-02'"), 'FqcTestingForm must include general keys for FQC-005-02');
+
+  const importer = fs.readFileSync(path.join(root, 'components/KcsMixExcelImporter.js'), 'utf8');
+  assert(importer.includes("templateCode === 'FQC-005-02'"), 'KcsMixExcelImporter must handle FQC-005-02');
+});
+
 console.log(`\nSummary: ${passed} PASS, ${failed} FAIL`);
 if (failed > 0) process.exit(1);
