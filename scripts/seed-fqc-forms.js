@@ -273,6 +273,31 @@ function buildFqc013Schema() {
   return fields;
 }
 
+function buildFqcStrGrbSchema(includeControlLotAndSerial = false) {
+  const fields = [
+    ...(includeControlLotAndSerial ? COMMON_HEADER_FIELDS : makeHeaderFieldsBasic()),
+    txtField('the_tich_ket_qua', 'Mục 1: Độ đồng đều thể tích (20.0 µl) - Kết quả (µl)'),
+    klField('kl_1', 'Mục 1: Kết luận dòng (Đạt / K.Đạt)')
+  ];
+  for (const t of [1, 2, 3]) {
+    for (const ch of ['Fam', 'Hex']) {
+      fields.push(
+        txtField(`cd_test${t}_${ch.toLowerCase()}_ket_qua`, `Mục 2 Chứng dương (Test ${t}) - ${ch}: Kết quả (Ct)`),
+        klField(`kl_2_${t}_${ch.toLowerCase()}`, `Mục 2 Chứng dương (Test ${t}) - ${ch}: Kết luận`)
+      );
+    }
+  }
+  for (const t of [1, 2]) {
+    for (const ch of ['Fam', 'Hex']) {
+      fields.push(
+        txtField(`ca_test${t}_${ch.toLowerCase()}_ket_qua`, `Mục 3 Chứng âm (Test ${t}) - ${ch}: Kết quả (Ct)`),
+        klField(`kl_3_${t}_${ch.toLowerCase()}`, `Mục 3 Chứng âm (Test ${t}) - ${ch}: Kết luận`)
+      );
+    }
+  }
+  return fields;
+}
+
 const FQC_TEMPLATES = [
   {
     code: 'FQC-002-02',
@@ -329,11 +354,25 @@ const FQC_TEMPLATES = [
     description: 'Biểu mẫu Dong Tam JSC (DQC-005): Kết quả kiểm tra chất lượng bán thành phẩm Firepower iMBWSSV-MBV (Fam/Rox/Hex). Điền thông tin lô & kết quả, giữ nguyên phần ký duyệt cuối phiếu.',
     fileName: 'fqc_013_01_wssv.docx',
     schemaBuilder: buildFqc013Schema
+  },
+  {
+    code: 'FQC-005-STR-GRB-1',
+    name: 'Kết quả kiểm tra chất lượng bán thành phẩm STR-GRB rPCR Kit (Rút gọn)',
+    description: 'Biểu mẫu thường quy Dong Tam JSC (DQC-005): Kết quả kiểm tra chất lượng bán thành phẩm STR-GRB rPCR Kit (Fam/Hex), bản rút gọn không gồm số lot chứng & seri máy.',
+    fileName: 'fqc_005_str_grb_1.docx',
+    schemaBuilder: () => buildFqcStrGrbSchema(false)
+  },
+  {
+    code: 'FQC-005-STR-GRB-2',
+    name: 'Kết quả kiểm tra chất lượng bán thành phẩm STR-GRB rPCR Kit (Đầy đủ)',
+    description: 'Biểu mẫu thường quy Dong Tam JSC (DQC-005): Kết quả kiểm tra chất lượng bán thành phẩm STR-GRB rPCR Kit (Fam/Hex), bản đầy đủ gồm số lot chứng dương/âm & số seri máy.',
+    fileName: 'fqc_005_str_grb_2.docx',
+    schemaBuilder: () => buildFqcStrGrbSchema(true)
   }
 ];
 
 async function seedFqcForms() {
-  console.log('--- Đang nạp toàn bộ biểu mẫu FQC (8 biểu mẫu) vào cơ sở dữ liệu ---');
+  console.log(`--- Đang nạp toàn bộ biểu mẫu FQC (${FQC_TEMPLATES.length} biểu mẫu) vào cơ sở dữ liệu ---`);
 
   const connection = await mysql.createConnection({
     host: process.env.DB_HOST || 'localhost',

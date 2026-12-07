@@ -239,7 +239,7 @@ function FillFormContent() {
               initialValues[field.name] = def;
             });
           }
-          if (FQC_TEMPLATE_CODES.includes(tpl.code) && !initialValues.bo_phan) {
+          if (FQC_TEMPLATE_CODES.has(tpl.code) && !initialValues.bo_phan) {
             initialValues.bo_phan = DEFAULT_DEPARTMENT;
           }
           setFormData(initialValues);

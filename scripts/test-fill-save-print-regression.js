@@ -77,7 +77,7 @@ test('Print preview modal and preview button are disabled in app/fill/page.js', 
 test('All forms default Bộ phận (Department) to Phòng KCS', () => {
   assert(fillPage.includes("const DEFAULT_DEPARTMENT = 'Phòng KCS';"), 'app/fill/page.js must define DEFAULT_DEPARTMENT = Phòng KCS');
   assert(fillPage.includes('if (isDepartmentField(field)) {\n                def = DEFAULT_DEPARTMENT;'), 'app/fill/page.js must default department fields to DEFAULT_DEPARTMENT on new form');
-  assert(fillPage.includes('if (FQC_TEMPLATE_CODES.includes(tpl.code) && !initialValues.bo_phan)'), 'app/fill/page.js must ensure bo_phan defaults to Phòng KCS for FQC templates');
+  assert(fillPage.includes('if (FQC_TEMPLATE_CODES.has(tpl.code) && !initialValues.bo_phan)'), 'app/fill/page.js must ensure bo_phan defaults to Phòng KCS for FQC templates');
 
   const fqcForm = fs.readFileSync(path.join(root, 'components/FqcTestingForm.js'), 'utf8');
   assert(fqcForm.includes("formData.bo_phan !== undefined && formData.bo_phan !== null ? formData.bo_phan : 'Phòng KCS'"), 'FqcTestingForm must fallback bo_phan to Phòng KCS');

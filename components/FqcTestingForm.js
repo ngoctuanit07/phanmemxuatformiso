@@ -10,7 +10,9 @@ export const FQC_TEMPLATE_CODES = new Set([
   'FQC-012-01',
   'FQC-005-02-14STD',
   'FQC-005-V2-ASFV',
-  'FQC-013-01'
+  'FQC-013-01',
+  'FQC-005-STR-GRB-1',
+  'FQC-005-STR-GRB-2'
 ]);
 
 function DateTextOrPickerInput({ value, onChange, placeholder = 'dd/mm/yyyy' }) {
@@ -425,6 +427,40 @@ function buildFqcTableSpec(templateCode) {
     };
   }
 
+  if (templateCode === 'FQC-005-STR-GRB-1' || templateCode === 'FQC-005-STR-GRB-2') {
+    return {
+      noSuffix: '',
+      hasControlLotAndSerialRows: templateCode === 'FQC-005-STR-GRB-2',
+      hasMixCol: false,
+      hasHexStandardInputs: false,
+      volumeLevelFixed: '20.0 µl',
+      groups: [
+        {
+          id: 2,
+          title: 'Chứng dương (Positive Control)',
+          tests: [1, 2, 3].map((t) => ({
+            testNum: t,
+            rows: [
+              { channel: 'Fam', levelFixed: 'Fam: 26.00 Ct', devFixed: '± 1.50 Ct', resultKey: `cd_test${t}_fam_ket_qua`, conclusionKey: `kl_2_${t}_fam` },
+              { channel: 'Hex', levelFixed: 'Hex: 27.00 Ct', devFixed: '± 1.50 Ct', resultKey: `cd_test${t}_hex_ket_qua`, conclusionKey: `kl_2_${t}_hex` }
+            ]
+          }))
+        },
+        {
+          id: 3,
+          title: 'Chứng âm (Negative Control)',
+          tests: [1, 2].map((t) => ({
+            testNum: t,
+            rows: [
+              { channel: 'Fam', levelFixed: 'Fam: No Ct', devFixed: '-', resultKey: `ca_test${t}_fam_ket_qua`, placeholder: 'No hoặc Ct...', conclusionKey: `kl_3_${t}_fam` },
+              { channel: 'Hex', levelFixed: 'Hex: 27.00 Ct', devFixed: '± 1.50 Ct', resultKey: `ca_test${t}_hex_ket_qua`, conclusionKey: `kl_3_${t}_hex` }
+            ]
+          }))
+        }
+      ]
+    };
+  }
+
   if (templateCode === 'FQC-013-01') {
     return {
       hasControlLotAndSerialRows: false,
@@ -514,7 +550,9 @@ export function getFqcSupportedFieldKeys(templateCode) {
     templateCode === 'FQC-012-01' ||
     templateCode === 'FQC-005-V2-ASFV' ||
     templateCode === 'FQC-013-01' ||
-    templateCode === 'FQC-005-02-14STD'
+    templateCode === 'FQC-005-02-14STD' ||
+    templateCode === 'FQC-005-STR-GRB-1' ||
+    templateCode === 'FQC-005-STR-GRB-2'
   ) {
     for (const k of [
       'so_phieu',
