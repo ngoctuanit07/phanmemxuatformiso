@@ -393,7 +393,7 @@ function buildFqcTableSpec(templateCode) {
 
   if (templateCode === 'FQC-005-V2-ASFV') {
     return {
-      noSuffix: '',
+      noSuffix: '/PQCCPVA',
       hasControlLotAndSerialRows: false,
       hasMixCol: false,
       hasHexStandardInputs: false,
@@ -526,7 +526,10 @@ export function getFqcSupportedFieldKeys(templateCode) {
       'so_luong_san_xuat',
       'so_luong_mau_lay',
       'phieu_lay_mau',
-      'ngay_lay_mau'
+      'ngay_lay_mau',
+      'ngay_lay_mau_ngay',
+      'ngay_lay_mau_thang',
+      'ngay_lay_mau_nam'
     ]) {
       keys.add(k);
     }
@@ -615,12 +618,12 @@ export default function FqcTestingForm({ templateCode, formData, onChange, onBat
             <label className="form-label fw-semibold text-dark mb-1">
               Số phiếu <span className="text-muted fw-normal">(No.)</span> <span className="text-danger">*</span>
             </label>
-            {spec.noSuffix && spec.noSuffix !== '/PQCCPDT' && spec.noSuffix !== '/PQCCPVA' ? (
+            {spec.noSuffix && spec.noSuffix !== '/PQCCPDT' ? (
               <div className="input-group">
                 <input
                   type="text"
                   className="form-control"
-                  value={val('so_phieu')}
+                  value={typeof val('so_phieu') === 'string' ? val('so_phieu').replace(/\/PQCCPVA$/i, '') : val('so_phieu')}
                   onChange={(e) => onChange('so_phieu', e.target.value)}
                   placeholder="VD: 015/2026"
                   required

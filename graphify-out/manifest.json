@@ -282,9 +282,9 @@
     "semantic_hash": "115989adaa330d12ab128f07d38a62ff"
   },
   "components/FqcTestingForm.js": {
-    "mtime": 1796600596.6261263,
-    "seen": 1796600814.9271555,
-    "ast_hash": "7797096daf6992b8769282ce06a74c08",
+    "mtime": 1796610810.05028,
+    "seen": 1796610968.3400962,
+    "ast_hash": "47bb6279ba1da33fcb0b33de29c301c6",
     "semantic_hash": ""
   },
   "components/LoadingSpinner.js": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "docs/ai/TASK_STATE.json": {
-    "mtime": 1796600199.2598205,
-    "seen": 1796600814.9271808,
-    "ast_hash": "3e261b9f836cf351b87671d82387ac9b",
+    "mtime": 1796610921.0109022,
+    "seen": 1796610968.3401158,
+    "ast_hash": "ff16e41b2c78a6e65a59f9ba20d95fb9",
     "semantic_hash": ""
   },
   "docs/engineering/gate-evidence.json": {
@@ -375,9 +375,9 @@
     "semantic_hash": "80ec8175a74a2f03d4dd7fdd781e773a"
   },
   "lib/docx-engine.js": {
-    "mtime": 1796600596.6279366,
-    "seen": 1796600814.927221,
-    "ast_hash": "a23c53a85ebd15c8eb0b500864b89574",
+    "mtime": 1796610810.052084,
+    "seen": 1796610968.340135,
+    "ast_hash": "586ae1b764700674f150b7b7af400a86",
     "semantic_hash": ""
   },
   "lib/pdf-engine.js": {
@@ -399,9 +399,9 @@
     "semantic_hash": "d71b342541e2cf05b47a9a827624dddc"
   },
   "package.json": {
-    "mtime": 1796010207.2081506,
-    "seen": 1796010345.2602093,
-    "ast_hash": "147142f71ea68e56f87dd578035fcf18",
+    "mtime": 1796610514.2397158,
+    "seen": 1796610553.346138,
+    "ast_hash": "818c0736e6498e533ee19844bf61e551",
     "semantic_hash": ""
   },
   "scripts/create-sample-templates.js": {
@@ -651,9 +651,9 @@
     "semantic_hash": ""
   },
   "docs/ai/SESSION_HANDOFF.md": {
-    "mtime": 1796600199.2608168,
-    "seen": 1796600814.9274292,
-    "ast_hash": "783be20617444ad016f01992f411fef9",
+    "mtime": 1796610921.0349898,
+    "seen": 1796610968.3402507,
+    "ast_hash": "a07ad1cb7ce8a511852e574b2dcd4cbe",
     "semantic_hash": ""
   },
   "docs/ai/TASK_SCHEMA_V8.md": {
@@ -933,63 +933,63 @@
     "semantic_hash": ""
   },
   "public/uploads/templates/fqc_002_02.print.html": {
-    "mtime": 1795139523.5184336,
-    "seen": 1795577133.7400916,
-    "ast_hash": "2709d382e08b98ba36e84aebc567a38c",
+    "mtime": 1796610478.6863797,
+    "seen": 1796610553.3464627,
+    "ast_hash": "938d2c52d997ea2d4b17a8da96d07b44",
     "semantic_hash": ""
   },
   "public/uploads/templates/fqc_003_02.print.html": {
-    "mtime": 1795139523.5266051,
-    "seen": 1795577133.7400937,
-    "ast_hash": "da36e514052343a8ab76103746a5d101",
+    "mtime": 1796610478.688373,
+    "seen": 1796610553.3464658,
+    "ast_hash": "9387f833912facd224c6fbdd4b30df0d",
     "semantic_hash": ""
   },
   "public/uploads/templates/fqc_004_02.print.html": {
-    "mtime": 1795139523.531504,
-    "seen": 1795577133.740096,
-    "ast_hash": "8103001b95948b270baad7f2639d08c7",
+    "mtime": 1796610478.690379,
+    "seen": 1796610553.346469,
+    "ast_hash": "8ba95839139c88f9239036b0b7ef459c",
     "semantic_hash": ""
   },
   "public/uploads/templates/fqc_005_02.print.html": {
-    "mtime": 1795139523.5359976,
-    "seen": 1795577133.7400982,
-    "ast_hash": "9b0784a8abe6760b8c9a3001a3ae8e2f",
+    "mtime": 1796610478.692286,
+    "seen": 1796610553.3464723,
+    "ast_hash": "5e0a35fc45c15944288ba150b4aa7efd",
     "semantic_hash": ""
   },
   "public/uploads/templates/fqc_005_02_14std.print.html": {
-    "mtime": 1795579043.8776402,
-    "seen": 1795579111.9942546,
-    "ast_hash": "fbcda203b3fcffc303e6090ac4911af0",
+    "mtime": 1796610478.6936934,
+    "seen": 1796610553.3464754,
+    "ast_hash": "264d9c22206d354ceb7fb42381f25599",
     "semantic_hash": ""
   },
   "public/uploads/templates/fqc_005_v2_asfv.print.html": {
-    "mtime": 1795579043.9984243,
-    "seen": 1795579111.9942565,
-    "ast_hash": "16bd3d58772cb59b8c48683638c2fbf6",
+    "mtime": 1796610478.6970744,
+    "seen": 1796610553.346478,
+    "ast_hash": "7de9e4be64a179dac0d55fa13978f527",
     "semantic_hash": ""
   },
   "public/uploads/templates/fqc_012_01_7rp.print.html": {
-    "mtime": 1795579044.0169256,
-    "seen": 1795579111.9942582,
-    "ast_hash": "5a6897312c817123185ac9d1eb745929",
+    "mtime": 1796610478.6985793,
+    "seen": 1796610553.346481,
+    "ast_hash": "3e78146aa5705f97650c6616cae091d1",
     "semantic_hash": ""
   },
   "public/uploads/templates/fqc_013_01_wssv.print.html": {
-    "mtime": 1795139523.5398498,
-    "seen": 1795577133.7401066,
-    "ast_hash": "2eada56788aa19d2bc5821baf6fa6a76",
+    "mtime": 1796610478.700585,
+    "seen": 1796610553.346484,
+    "ast_hash": "f2ab644cb4442d719482fa6f5094cdf9",
     "semantic_hash": ""
   },
   "scripts/test-no-suffix-regression.js": {
-    "mtime": 1795579058.743242,
-    "seen": 1795579111.9940841,
-    "ast_hash": "a8a388f45b3a02e3073fc92401eb1bb6",
+    "mtime": 1796608261.3155286,
+    "seen": 1796608360.4381678,
+    "ast_hash": "47602b9f0b9faa274baf7cf1e0a426ba",
     "semantic_hash": ""
   },
   "lib/excel-kcs-mix.js": {
-    "mtime": 1796600040.0738902,
-    "seen": 1796600184.3631227,
-    "ast_hash": "5bb8ccc1f81d9d96488a19a23a544143",
+    "mtime": 1796610866.0139537,
+    "seen": 1796610968.3401375,
+    "ast_hash": "e1c2d16cd3b6ad4ba47738b415519cbf",
     "semantic_hash": ""
   },
   "scripts/test-excel-kcs-mix.js": {
@@ -1014,6 +1014,12 @@
     "mtime": 1796201207.9332776,
     "seen": 1796201373.2591257,
     "ast_hash": "70da39c45c8684f6bebda5e8cecdd048",
+    "semantic_hash": ""
+  },
+  "scripts/test-footer-date-regression.js": {
+    "mtime": 1796610818.9806435,
+    "seen": 1796610968.3401709,
+    "ast_hash": "2c9306eb8838f7d1bbdcd1fcd2c890cd",
     "semantic_hash": ""
   },
   "package-lock.json": {
