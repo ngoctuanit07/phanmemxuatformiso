@@ -5,7 +5,7 @@ const mysql = require('mysql2/promise');
 const DEPARTMENT_OPTIONS = ['Phòng QA', 'Phòng Kinh Doanh', 'Phòng KCS', 'Phòng Sản xuất'];
 
 const makeHeaderFieldsBasic = (noSuffix = '') => [
-  { name: 'bo_phan', label: 'Bộ phận (Department)', type: 'select', options: DEPARTMENT_OPTIONS, required: true, default_value: '' },
+  { name: 'bo_phan', label: 'Bộ phận (Department)', type: 'select', options: DEPARTMENT_OPTIONS, required: true, default_value: 'Phòng KCS' },
   { name: 'so_phieu', label: noSuffix && noSuffix !== '/PQCCPDT' && noSuffix !== '/PQCCPVA' ? `Số phiếu (No. ...${noSuffix})` : 'Số phiếu (No.)', type: 'text', required: true, default_value: '' },
   { name: 'ten_san_pham', label: 'Tên sản phẩm (Name of product)', type: 'text', required: true, default_value: '' },
   { name: 'ma_code', label: 'Mã code (Code)', type: 'text', required: true, default_value: '' },

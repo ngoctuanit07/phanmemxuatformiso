@@ -74,5 +74,23 @@ test('Print preview modal and preview button are disabled in app/fill/page.js', 
   assert(!fillPage.includes('Xem Trước Bản In (PDF Preview)'), 'Preview button should be removed');
 });
 
+test('All forms default Bộ phận (Department) to Phòng KCS', () => {
+  assert(fillPage.includes("const DEFAULT_DEPARTMENT = 'Phòng KCS';"), 'app/fill/page.js must define DEFAULT_DEPARTMENT = Phòng KCS');
+  assert(fillPage.includes('if (isDepartmentField(field)) {\n                def = DEFAULT_DEPARTMENT;'), 'app/fill/page.js must default department fields to DEFAULT_DEPARTMENT on new form');
+  assert(fillPage.includes('if (FQC_TEMPLATE_CODES.includes(tpl.code) && !initialValues.bo_phan)'), 'app/fill/page.js must ensure bo_phan defaults to Phòng KCS for FQC templates');
+
+  const fqcForm = fs.readFileSync(path.join(root, 'components/FqcTestingForm.js'), 'utf8');
+  assert(fqcForm.includes("formData.bo_phan !== undefined && formData.bo_phan !== null ? formData.bo_phan : 'Phòng KCS'"), 'FqcTestingForm must fallback bo_phan to Phòng KCS');
+
+  const docxEngine = fs.readFileSync(path.join(root, 'lib/docx-engine.js'), 'utf8');
+  assert(docxEngine.includes("defaultValue = 'Phòng KCS';"), 'docx-engine.js must default extracted department fields to Phòng KCS');
+
+  const seedFqc = fs.readFileSync(path.join(root, 'scripts/seed-fqc-forms.js'), 'utf8');
+  assert(seedFqc.includes("name: 'bo_phan', label: 'Bộ phận (Department)', type: 'select', options: DEPARTMENT_OPTIONS, required: true, default_value: 'Phòng KCS'"), 'seed-fqc-forms.js must default bo_phan to Phòng KCS');
+
+  const sampleTpl = fs.readFileSync(path.join(root, 'scripts/create-sample-templates.js'), 'utf8');
+  assert(!sampleTpl.includes("default_value: 'Phòng QA'"), 'create-sample-templates.js must not default department to Phòng QA');
+});
+
 console.log(`\nSummary: ${passed} PASS, ${failed} FAIL`);
 process.exit(failed > 0 ? 1 : 0);

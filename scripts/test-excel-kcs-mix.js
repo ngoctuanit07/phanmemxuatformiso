@@ -836,5 +836,48 @@ test('Maps general info and Mix 1/1.6 & Mix 2/2.3 Positive (Test 1-3) & Negative
   assert(importer.includes("templateCode === 'FQC-005-02'"), 'KcsMixExcelImporter must handle FQC-005-02');
 });
 
+test('Combobox row label uses TÊN KIT instead of Dòng X (context) when TÊN KIT is present, including cached shared data', () => {
+  const buf = buildWorkbookBuffer([
+    {
+      name: 'KCS MIX',
+      rows: [
+        ['NGÀY', 'TÊN KIT', 'Fam 1+', 'Fam 1-', 'Hex 1-'],
+        ['03.11', 'WSSV-MBV Kit', 28.36, 'No', 23.8],
+        ['04.11', '', 26.34, 'No', 25.47]
+      ]
+    }
+  ]);
+
+  const result = parseKcsMixExcel(buf);
+  assert.strictEqual(result.rows.length, 2);
+  assert.strictEqual(result.rows[0].label, 'WSSV-MBV Kit — Fam1+: 28.36, Fam1-: No, Hex1-: 23.8');
+  assert(!result.rows[0].label.startsWith('Dòng '), 'Row with TÊN KIT must not start with Dòng');
+  assert.strictEqual(result.rows[1].label, 'Dòng 3 (04.11) — Fam1+: 26.34, Fam1-: No, Hex1-: 25.47');
+
+  // Verify loadSharedKcsMixData normalizes legacy cached labels that have rawByHeader['tên kit']
+  const store = new Map();
+  const mockStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, v),
+    removeItem: (k) => store.delete(k)
+  };
+  saveSharedKcsMixData(
+    {
+      fileName: 'TK MAU T11 1.xls',
+      rows: [
+        {
+          rowNumber: 6,
+          label: 'Dòng 6 (03.11) — Fam1+: 28.36, Fam1-: No, Hex1-: 23.8',
+          rawByHeader: { 'tên kit': 'WSSV-MBV Kit' },
+          values: { cd_test1_fam_ket_qua: '28.36' }
+        }
+      ]
+    },
+    mockStorage
+  );
+  const loaded = loadSharedKcsMixData(mockStorage);
+  assert.strictEqual(loaded.rows[0].label, 'WSSV-MBV Kit — Fam1+: 28.36, Fam1-: No, Hex1-: 23.8');
+});
+
 console.log(`\nSummary: ${passed} PASS, ${failed} FAIL`);
 if (failed > 0) process.exit(1);

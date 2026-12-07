@@ -614,8 +614,53 @@
       ],
       "test_results": "npm run test:fill-print => 6 PASS, 0 FAIL; npm run build => exit 0",
       "next_action": "Kiểm thử trực tiếp trên trình duyệt tại /fill khi bấm LƯU & IN RA MÁY IN LOCAL."
+    },
+    {
+      "id": "BUGFIX-013",
+      "title": "Đổi nhãn hiển thị dòng trong combobox KCS MIX từ 'Dòng X (...)' sang TÊN KIT",
+      "status": "done",
+      "created": "2026-12-07",
+      "completed": "2026-12-07",
+      "root_cause": "Trong lib/excel-kcs-mix.js (parseKcsMixExcel), rowPrefix được tạo từ `Dòng ${row.rowNumber} (${displayCtx})` với displayCtx ưu tiên cột đầu tiên chưa khớp header (như ngày/STT: 03.11, ASFV...) thay vì ưu tiên giá trị cột `TÊN KIT` (rawByHeader['tên kit']). Ngoài ra loadSharedKcsMixData() trả nguyên label cũ từ localStorage.",
+      "completed_steps": [
+        "Cập nhật parseKcsMixExcel() trong lib/excel-kcs-mix.js: ưu tiên rawByHeader['tên kit'] làm rowPrefix thay cho 'Dòng X (...)' khi có dữ liệu TÊN KIT",
+        "Thêm normalizeKcsMixRowLabel() trong loadSharedKcsMixData() để tự động chuẩn hóa cả dữ liệu Excel đang lưu sẵn trong localStorage",
+        "Thêm regression test vào scripts/test-excel-kcs-mix.js (22/22 PASS)",
+        "Chạy node scripts/test-excel-kcs-mix.js (22 PASS, 0 FAIL), npm run build (exit 0) và graphify update ."
+      ],
+      "touched_files": [
+        "lib/excel-kcs-mix.js",
+        "scripts/test-excel-kcs-mix.js"
+      ],
+      "test_results": "node scripts/test-excel-kcs-mix.js => 22 PASS, 0 FAIL; npm run build => exit 0",
+      "next_action": "Refresh trang /fill?template_id=8 trên trình duyệt và kiểm tra lại dropdown chọn dòng KCS MIX."
+    },
+    {
+      "id": "BUGFIX-014",
+      "title": "Đặt mặc định Bộ phận (Department) là Phòng KCS tại tất cả các form",
+      "status": "done",
+      "created": "2026-12-07",
+      "completed": "2026-12-07",
+      "root_cause": "Trong app/fill/page.js, khi khởi tạo formData từ template.fields_schema, các trường Bộ phận (bo_phan, phong_ban, department...) lấy field.default_value vốn đang là '' (ở lib/docx-engine.js và scripts/seed-fqc-forms.js) hoặc 'Phòng QA' (ở scripts/create-sample-templates.js), và FqcTestingForm.js hiển thị '' khi bo_phan chưa được gán.",
+      "completed_steps": [
+        "Thêm DEFAULT_DEPARTMENT = 'Phòng KCS' trong app/fill/page.js: tự động gán mặc định 'Phòng KCS' cho mọi trường isDepartmentField(field) khi mở form mới hoặc khi record cũ chưa có giá trị bộ phận, và đảm bảo bo_phan = 'Phòng KCS' cho FQC templates",
+        "Cập nhật components/FqcTestingForm.js fallback hiển thị 'Phòng KCS' khi bo_phan là undefined/null",
+        "Cập nhật default_value thành 'Phòng KCS' trong lib/docx-engine.js, scripts/seed-fqc-forms.js và scripts/create-sample-templates.js",
+        "Bổ sung regression test vào scripts/test-fill-save-print-regression.js (7/7 PASS)",
+        "Chạy npm run test:fill-print (7 PASS, 0 FAIL), node scripts/test-excel-kcs-mix.js (22 PASS, 0 FAIL), npm run build (exit 0) và graphify update ."
+      ],
+      "touched_files": [
+        "app/fill/page.js",
+        "components/FqcTestingForm.js",
+        "lib/docx-engine.js",
+        "scripts/seed-fqc-forms.js",
+        "scripts/create-sample-templates.js",
+        "scripts/test-fill-save-print-regression.js"
+      ],
+      "test_results": "npm run test:fill-print => 7 PASS, 0 FAIL; node scripts/test-excel-kcs-mix.js => 22 PASS, 0 FAIL; npm run build => exit 0",
+      "next_action": "Mở các form tại /fill trên trình duyệt để xác nhận ô Bộ phận (Department) * mặc định chọn sẵn Phòng KCS."
     }
   ],
-  "last_updated_utc": "2026-12-04T04:55:00Z",
+  "last_updated_utc": "2026-12-07T06:45:00Z",
   "notes": "DB có đủ 11 bảng. REDESIGN-001..004 đã hoàn thành và build pass (21/21). Live browser Visual QA chưa chạy."
 }

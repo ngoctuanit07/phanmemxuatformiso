@@ -9,6 +9,7 @@ import PageHeader from '@/components/PageHeader';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
 const DEPARTMENT_OPTIONS = ['Phòng QA', 'Phòng Kinh Doanh', 'Phòng KCS', 'Phòng Sản xuất'];
+const DEFAULT_DEPARTMENT = 'Phòng KCS';
 
 function isDepartmentField(field) {
   const name = (field?.name || '').toLowerCase();
@@ -153,7 +154,9 @@ function FillFormContent() {
                 if (Array.isArray(tpl.fields_schema)) {
                   tpl.fields_schema.forEach(field => {
                     let def = field.default_value || '';
-                    if (isSoPhieuField(field) && typeof def === 'string') {
+                    if (isDepartmentField(field)) {
+                      def = DEFAULT_DEPARTMENT;
+                    } else if (isSoPhieuField(field) && typeof def === 'string') {
                       def = def.replace(/\/PQCCP(DT|VA)$/i, '');
                     }
                     initialValues[field.name] = def;
@@ -162,6 +165,13 @@ function FillFormContent() {
                 const recData = { ...(rec.form_data || {}) };
                 if (typeof recData.so_phieu === 'string') {
                   recData.so_phieu = recData.so_phieu.replace(/\/PQCCP(DT|VA)$/i, '');
+                }
+                if (Array.isArray(tpl.fields_schema)) {
+                  tpl.fields_schema.forEach(field => {
+                    if (isDepartmentField(field) && !recData[field.name]) {
+                      recData[field.name] = DEFAULT_DEPARTMENT;
+                    }
+                  });
                 }
                 // Prepopulate with saved form_data
                 setFormData({ ...initialValues, ...recData });
@@ -221,11 +231,16 @@ function FillFormContent() {
           if (Array.isArray(tpl.fields_schema)) {
             tpl.fields_schema.forEach(field => {
               let def = field.default_value || '';
-              if (isSoPhieuField(field) && typeof def === 'string') {
+              if (isDepartmentField(field)) {
+                def = DEFAULT_DEPARTMENT;
+              } else if (isSoPhieuField(field) && typeof def === 'string') {
                 def = def.replace(/\/PQCCP(DT|VA)$/i, '');
               }
               initialValues[field.name] = def;
             });
+          }
+          if (FQC_TEMPLATE_CODES.includes(tpl.code) && !initialValues.bo_phan) {
+            initialValues.bo_phan = DEFAULT_DEPARTMENT;
           }
           setFormData(initialValues);
 

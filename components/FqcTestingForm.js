@@ -596,7 +596,7 @@ export default function FqcTestingForm({ templateCode, formData, onChange, onBat
             </label>
             <select
               className="form-select"
-              value={val('bo_phan')}
+              value={formData.bo_phan !== undefined && formData.bo_phan !== null ? formData.bo_phan : 'Phòng KCS'}
               onChange={(e) => onChange('bo_phan', e.target.value)}
               required
             >
