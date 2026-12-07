@@ -33,7 +33,7 @@ const klField = (name, label) => ({
   type: 'select',
   options: ['Pass/Đạt', 'Fail/K.Đạt'],
   required: false,
-  default_value: ''
+  default_value: 'Pass/Đạt'
 });
 
 const txtField = (name, label) => ({

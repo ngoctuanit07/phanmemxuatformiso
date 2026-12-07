@@ -879,5 +879,49 @@ test('Combobox row label uses TÊN KIT instead of Dòng X (context) when TÊN KI
   assert.strictEqual(loaded.rows[0].label, 'WSSV-MBV Kit — Fam1+: 28.36, Fam1-: No, Hex1-: 23.8');
 });
 
+test('Maps THỂ TÍCH column to the_tich_ket_qua across all FQC templates', () => {
+  const buf = buildWorkbookBuffer([
+    {
+      name: 'KCS MIX',
+      rows: [
+        ['TÊN KIT', 'THỂ TÍCH', 'Fam 1+', 'Fam 1-'],
+        ['KIT-VOL', '20.0', 25.1, 'No']
+      ]
+    }
+  ]);
+
+  const result = parseKcsMixExcel(buf);
+  assert.strictEqual(result.rows.length, 1);
+  assert.strictEqual(result.rows[0].rawByHeader['thể tích'], '20.0');
+
+  const allFqcTemplates = [
+    'FQC-002-02',
+    'FQC-003-02',
+    'FQC-004-02',
+    'FQC-005-02',
+    'FQC-012-01',
+    'FQC-005-02-14STD',
+    'FQC-005-V2-ASFV',
+    'FQC-013-01',
+    'FQC-005-STR-GRB-1',
+    'FQC-005-STR-GRB-2'
+  ];
+
+  for (const tplCode of allFqcTemplates) {
+    const mapped = extractKcsMixValuesForKeys(
+      result.rows[0],
+      ['ten_san_pham', 'the_tich_ket_qua'],
+      tplCode
+    );
+    assert.strictEqual(mapped.the_tich_ket_qua, '20.0', `Failed to map THỂ TÍCH for ${tplCode}`);
+  }
+
+  const mappedAll = extractKcsMixValuesForKeys(result.rows[0], null, null);
+  assert.strictEqual(mappedAll.the_tich_ket_qua, '20.0');
+
+  const fqcForm = fs.readFileSync(path.join(root, 'components/FqcTestingForm.js'), 'utf8');
+  assert(fqcForm.includes("'the_tich_ket_qua'"), 'getFqcSupportedFieldKeys must include the_tich_ket_qua');
+});
+
 console.log(`\nSummary: ${passed} PASS, ${failed} FAIL`);
 if (failed > 0) process.exit(1);

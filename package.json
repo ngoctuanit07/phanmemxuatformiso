@@ -16,7 +16,8 @@
     "test:fill-print": "node scripts/test-fill-save-print-regression.js",
     "test:no-suffix": "node scripts/test-no-suffix-regression.js",
     "test:excel-kcs": "node scripts/test-excel-kcs-mix.js",
-    "test:footer-date": "node scripts/test-footer-date-regression.js"
+    "test:footer-date": "node scripts/test-footer-date-regression.js",
+    "test:conclusion-pass": "node scripts/test-conclusion-pass-regression.js"
   },
   "dependencies": {
     "@popperjs/core": "^2.11.8",

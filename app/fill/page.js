@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import FqcTestingForm, { FQC_TEMPLATE_CODES, getFqcSupportedFieldKeys } from '@/components/FqcTestingForm';
+import FqcTestingForm, { FQC_TEMPLATE_CODES, getFqcConclusionFieldKeys, getFqcSupportedFieldKeys } from '@/components/FqcTestingForm';
 import KcsMixExcelImporter, { KCS_MIX_COLUMN_MAP } from '@/components/KcsMixExcelImporter';
 import PageHeader from '@/components/PageHeader';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -239,8 +239,15 @@ function FillFormContent() {
               initialValues[field.name] = def;
             });
           }
-          if (FQC_TEMPLATE_CODES.has(tpl.code) && !initialValues.bo_phan) {
-            initialValues.bo_phan = DEFAULT_DEPARTMENT;
+          if (FQC_TEMPLATE_CODES.has(tpl.code)) {
+            if (!initialValues.bo_phan) {
+              initialValues.bo_phan = DEFAULT_DEPARTMENT;
+            }
+            for (const klKey of getFqcConclusionFieldKeys(tpl.code)) {
+              if (!initialValues[klKey]) {
+                initialValues[klKey] = 'Pass/Đạt';
+              }
+            }
           }
           setFormData(initialValues);
 
@@ -674,22 +681,22 @@ function FillFormContent() {
               </div>
               <div className="card-body p-4">
                 <div className="d-grid gap-3">
-                  {/* Primary Action: Save to DB & Print to Local Printer */}
+                  {/* Primary Action: Save to DB only */}
                   <button
                     type="button"
                     className="btn btn-warning btn-lg text-dark fw-bold d-flex align-items-center justify-content-center gap-2 shadow"
-                    onClick={() => handleSaveAndPrint(false)}
-                    disabled={printing || saving}
+                    onClick={() => saveFormRecord(false)}
+                    disabled={saving || printing}
                   >
-                    {printing ? (
+                    {saving ? (
                       <>
                         <span className="spinner-border spinner-border-sm"></span>
-                        Đang nạp file & gửi lệnh in...
+                        Đang lưu dữ liệu...
                       </>
                     ) : (
                       <>
-                        <i className="bi bi-printer-fill fs-4"></i>
-                        <span>{savedRecord ? 'CẬP NHẬT & IN LẠI RA MÁY IN LOCAL' : 'LƯU & IN RA MÁY IN LOCAL'}</span>
+                        <i className="bi bi-save-fill fs-4"></i>
+                        <span>{savedRecord ? 'CẬP NHẬT' : 'LƯU'}</span>
                       </>
                     )}
                   </button>

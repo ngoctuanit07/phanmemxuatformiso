@@ -1,9 +1,9 @@
 /**
- * Regression test for BUGFIX-004:
+ * Regression test for BUGFIX-004 & BUGFIX-018:
  * Verify that in app/fill/page.js (shared by both ISO and Regular templates):
  * 1. The redundant standalone "Lưu Dữ Liệu Vào Cơ Sở Dữ Liệu" / "Lưu Cập Nhật Vào CSDL" button is removed.
- * 2. The primary "LƯU & IN RA MÁY IN LOCAL" button calls handleSaveAndPrint(false).
- * 3. handleSaveAndPrint saves to the database via saveFormRecord(...) before triggering local print.
+ * 2. The primary button is labeled "LƯU" (or "CẬP NHẬT" when editing) and calls saveFormRecord(false) without triggering local print.
+ * 3. handleSaveAndPrint still saves to the database via saveFormRecord(...) before triggering local print when invoked explicitly.
  */
 const assert = require('assert');
 const fs = require('fs');
@@ -36,14 +36,15 @@ test('TemplateList routes both ISO and Regular templates to /fill/${id}', () => 
 test('Redundant standalone DB-save button is removed from Thao Tác & Kết Nối Máy In Local', () => {
   assert(!fillPage.includes('Lưu Dữ Liệu Vào Cơ Sở Dữ Liệu'), 'Redundant button label "Lưu Dữ Liệu Vào Cơ Sở Dữ Liệu" still exists');
   assert(!fillPage.includes('Lưu Cập Nhật Vào CSDL'), 'Redundant button label "Lưu Cập Nhật Vào CSDL" still exists');
-  assert(!fillPage.includes('saveFormRecord(false)'), 'Standalone onClick saveFormRecord(false) button still exists');
 });
 
-test('Primary Save & Print button is present and wired to handleSaveAndPrint(false)', () => {
+test('Primary Save button is labeled LƯU / CẬP NHẬT and wired to saveFormRecord(false) without printing', () => {
   assert(fillPage.includes('Thao Tác & Kết Nối Máy In Local'), 'Action panel header missing');
-  assert(fillPage.includes('LƯU & IN RA MÁY IN LOCAL'), 'Primary button label missing');
-  assert(fillPage.includes('CẬP NHẬT & IN LẠI RA MÁY IN LOCAL'), 'Primary update button label missing');
-  assert(fillPage.includes('onClick={() => handleSaveAndPrint(false)}'), 'Primary button not wired to handleSaveAndPrint(false)');
+  assert(!fillPage.includes('LƯU & IN RA MÁY IN LOCAL'), 'Old label "LƯU & IN RA MÁY IN LOCAL" should be removed');
+  assert(!fillPage.includes('CẬP NHẬT & IN LẠI RA MÁY IN LOCAL'), 'Old label "CẬP NHẬT & IN LẠI RA MÁY IN LOCAL" should be removed');
+  assert(fillPage.includes("<span>{savedRecord ? 'CẬP NHẬT' : 'LƯU'}</span>"), 'Primary button label should be LƯU / CẬP NHẬT');
+  assert(fillPage.includes('onClick={() => saveFormRecord(false)}'), 'Primary button must be wired to saveFormRecord(false)');
+  assert(!fillPage.includes('onClick={() => handleSaveAndPrint(false)}'), 'Primary button must not call handleSaveAndPrint(false)');
 });
 
 test('handleSaveAndPrint saves to DB first, then triggers local print', () => {
@@ -77,7 +78,7 @@ test('Print preview modal and preview button are disabled in app/fill/page.js', 
 test('All forms default Bộ phận (Department) to Phòng KCS', () => {
   assert(fillPage.includes("const DEFAULT_DEPARTMENT = 'Phòng KCS';"), 'app/fill/page.js must define DEFAULT_DEPARTMENT = Phòng KCS');
   assert(fillPage.includes('if (isDepartmentField(field)) {\n                def = DEFAULT_DEPARTMENT;'), 'app/fill/page.js must default department fields to DEFAULT_DEPARTMENT on new form');
-  assert(fillPage.includes('if (FQC_TEMPLATE_CODES.has(tpl.code) && !initialValues.bo_phan)'), 'app/fill/page.js must ensure bo_phan defaults to Phòng KCS for FQC templates');
+  assert(fillPage.includes('if (FQC_TEMPLATE_CODES.has(tpl.code)) {\n            if (!initialValues.bo_phan) {\n              initialValues.bo_phan = DEFAULT_DEPARTMENT;\n            }'), 'app/fill/page.js must ensure bo_phan defaults to Phòng KCS for FQC templates');
 
   const fqcForm = fs.readFileSync(path.join(root, 'components/FqcTestingForm.js'), 'utf8');
   assert(fqcForm.includes("formData.bo_phan !== undefined && formData.bo_phan !== null ? formData.bo_phan : 'Phòng KCS'"), 'FqcTestingForm must fallback bo_phan to Phòng KCS');

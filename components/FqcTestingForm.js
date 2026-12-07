@@ -567,7 +567,8 @@ export function getFqcSupportedFieldKeys(templateCode) {
       'ngay_lay_mau',
       'ngay_lay_mau_ngay',
       'ngay_lay_mau_thang',
-      'ngay_lay_mau_nam'
+      'ngay_lay_mau_nam',
+      'the_tich_ket_qua'
     ]) {
       keys.add(k);
     }
@@ -578,6 +579,25 @@ export function getFqcSupportedFieldKeys(templateCode) {
       for (const r of t.rows || []) {
         if (r.resultKey) {
           keys.add(r.resultKey);
+        }
+      }
+    }
+  }
+  return keys;
+}
+
+export function getFqcConclusionFieldKeys(templateCode) {
+  if (!FQC_TEMPLATE_CODES.has(templateCode)) {
+    return [];
+  }
+  const spec = buildFqcTableSpec(templateCode);
+  const keys = ['kl_1'];
+  if (!spec || !Array.isArray(spec.groups)) return keys;
+  for (const g of spec.groups) {
+    for (const t of g.tests || []) {
+      for (const r of t.rows || []) {
+        if (r.conclusionKey) {
+          keys.push(r.conclusionKey);
         }
       }
     }
@@ -615,6 +635,18 @@ export default function FqcTestingForm({ templateCode, formData, onChange, onBat
       if (!val(r.resultKey).trim()) {
         patch[r.resultKey] = 'No';
       }
+    }
+    if (Object.keys(patch).length > 0) {
+      onBatchChange(patch);
+    }
+  };
+
+  const conclusionKeys = getFqcConclusionFieldKeys(templateCode);
+
+  const checkAllConclusionPass = () => {
+    const patch = {};
+    for (const key of conclusionKeys) {
+      patch[key] = 'Pass/Đạt';
     }
     if (Object.keys(patch).length > 0) {
       onBatchChange(patch);
@@ -876,43 +908,52 @@ export default function FqcTestingForm({ templateCode, formData, onChange, onBat
             <span className="badge bg-primary rounded-pill">Phần 2</span>
             <h6 className="mb-0 fw-bold text-primary">Bảng Kết Quả Kiểm Tra Chất Lượng</h6>
           </div>
-          {(spec.hasHexStandardInputs || noCtRows.length > 0) && (
-            <div className="d-flex flex-wrap gap-2">
-              {spec.hasHexStandardInputs && (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-xs btn-outline-primary py-1 px-2"
-                    style={{ fontSize: '0.78rem' }}
-                    onClick={copyPositiveHexStandards}
-                    title="Sao chép mức chất lượng và độ lệch Hex của Test 1 sang Test 2 và Test 3"
-                  >
-                    <i className="bi bi-files me-1"></i>Chép Hex Chứng dương T1 → T2, T3
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-xs btn-outline-secondary py-1 px-2"
-                    style={{ fontSize: '0.78rem' }}
-                    onClick={copyNegativeHexStandards}
-                    title="Sao chép mức chất lượng và độ lệch Hex của Test 1 sang Test 2"
-                  >
-                    <i className="bi bi-files me-1"></i>Chép Hex Chứng âm T1 → T2
-                  </button>
-                </>
-              )}
-              {noCtRows.length > 0 && (
+          <div className="d-flex flex-wrap gap-2">
+            {spec.hasHexStandardInputs && (
+              <>
                 <button
                   type="button"
-                  className="btn btn-xs btn-outline-info py-1 px-2"
+                  className="btn btn-xs btn-outline-primary py-1 px-2"
                   style={{ fontSize: '0.78rem' }}
-                  onClick={fillEmptyNoCtRows}
-                  title="Điền giá trị 'No' vào các ô Kết quả đang trống có mức chất lượng No Ct"
+                  onClick={copyPositiveHexStandards}
+                  title="Sao chép mức chất lượng và độ lệch Hex của Test 1 sang Test 2 và Test 3"
                 >
-                  <i className="bi bi-magic me-1"></i>Điền &apos;No&apos; cho dòng No Ct
+                  <i className="bi bi-files me-1"></i>Chép Hex Chứng dương T1 → T2, T3
                 </button>
-              )}
-            </div>
-          )}
+                <button
+                  type="button"
+                  className="btn btn-xs btn-outline-secondary py-1 px-2"
+                  style={{ fontSize: '0.78rem' }}
+                  onClick={copyNegativeHexStandards}
+                  title="Sao chép mức chất lượng và độ lệch Hex của Test 1 sang Test 2"
+                >
+                  <i className="bi bi-files me-1"></i>Chép Hex Chứng âm T1 → T2
+                </button>
+              </>
+            )}
+            {noCtRows.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-xs btn-outline-info py-1 px-2"
+                style={{ fontSize: '0.78rem' }}
+                onClick={fillEmptyNoCtRows}
+                title="Điền giá trị 'No' vào các ô Kết quả đang trống có mức chất lượng No Ct"
+              >
+                <i className="bi bi-magic me-1"></i>Điền &apos;No&apos; cho dòng No Ct
+              </button>
+            )}
+            {conclusionKeys.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-xs btn-outline-success py-1 px-2"
+                style={{ fontSize: '0.78rem' }}
+                onClick={checkAllConclusionPass}
+                title="Chọn Đạt cho toàn bộ cột Kết luận"
+              >
+                <i className="bi bi-check2-all me-1"></i>Chọn tất cả Đạt
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="table-responsive">

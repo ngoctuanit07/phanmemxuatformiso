@@ -723,8 +723,73 @@
       ],
       "test_results": "npm run test:footer-date => 26 PASS, 0 FAIL; npm run test:no-suffix => 6 PASS, 0 FAIL; npm run test:fill-print => 7 PASS, 0 FAIL; npm run test:excel-kcs => 22 PASS, 0 FAIL",
       "next_action": "Mở một form FQC tại /fill, nạp dữ liệu từ Excel KCS MIX có các cột A, B, C (NGÀY, THÁNG, NĂM) và in/xuất DOCX để kiểm tra dòng Date/ Ngày ... month/ tháng ... year/ năm ... ở cuối trang."
+    },
+    {
+      "id": "BUGFIX-017",
+      "title": "Map cột THỂ TÍCH trong Excel KCS MIX vào Kết quả Độ đồng đều thể tích 1 test (the_tich_ket_qua) cho tất cả template",
+      "status": "done",
+      "created": "2026-12-07",
+      "completed": "2026-12-07",
+      "root_cause": "KCS_MIX_GENERAL_COLUMNS trong lib/excel-kcs-mix.js chưa khai báo mapping cột THỂ TÍCH -> the_tich_ket_qua, và getFqcSupportedFieldKeys() trong components/FqcTestingForm.js chỉ thu thập resultKey từ spec.groups nên bỏ sót the_tich_ket_qua (dòng 1 cố định).",
+      "completed_steps": [
+        "Thêm mapping cột THỂ TÍCH -> the_tich_ket_qua vào KCS_MIX_GENERAL_COLUMNS trong lib/excel-kcs-mix.js",
+        "Thêm the_tich_ket_qua vào getFqcSupportedFieldKeys() trong components/FqcTestingForm.js cho tất cả 10 template FQC",
+        "Thêm regression test vào scripts/test-excel-kcs-mix.js kiểm tra parse cột THỂ TÍCH và map sang the_tich_ket_qua trên cả 10 template FQC + generic",
+        "Chạy npm run test:excel-kcs (23/23 PASS), test:footer-date (26/26 PASS), test:fill-print (7/7 PASS), test:no-suffix (6/6 PASS)"
+      ],
+      "touched_files": [
+        "lib/excel-kcs-mix.js",
+        "components/FqcTestingForm.js",
+        "scripts/test-excel-kcs-mix.js"
+      ],
+      "test_results": "npm run test:excel-kcs => 23 PASS, 0 FAIL; npm run test:footer-date => 26 PASS, 0 FAIL; npm run test:fill-print => 7 PASS, 0 FAIL; npm run test:no-suffix => 6 PASS, 0 FAIL",
+      "next_action": "Mở form FQC bất kỳ tại /fill, nạp file Excel KCS MIX có cột THỂ TÍCH để xác nhận ô Kết quả ở dòng Độ đồng đều thể tích 1 test được điền tự động."
+    },
+    {
+      "id": "BUGFIX-018",
+      "title": "Bỏ lệnh in tại nút Lưu và in ra máy in local, chỉ lưu dữ liệu và đổi nhãn thành LƯU / CẬP NHẬT",
+      "status": "done",
+      "created": "2026-12-07",
+      "completed": "2026-12-07",
+      "root_cause": "Trong app/fill/page.js, nút chính trong panel 'Thao Tác & Kết Nối Máy In Local' gắn onClick={() => handleSaveAndPrint(false)} với nhãn 'LƯU & IN RA MÁY IN LOCAL' / 'CẬP NHẬT & IN LẠI RA MÁY IN LOCAL', khiến mỗi lần bấm lưu đều gọi saveFormRecord(false) rồi tự động kích hoạt in local qua printIframeRef / window.open.",
+      "completed_steps": [
+        "Cập nhật nút chính trong app/fill/page.js: đổi onClick từ handleSaveAndPrint(false) sang saveFormRecord(false), đổi trạng thái loading sang saving ('Đang lưu dữ liệu...'), đổi icon sang bi-save-fill và đổi nhãn thành 'LƯU' (hoặc 'CẬP NHẬT' khi sửa hồ sơ)",
+        "Cập nhật regression test scripts/test-fill-save-print-regression.js để xác minh nhãn mới và luồng chỉ lưu không gọi in",
+        "Chạy npm run test:fill-print (7 PASS, 0 FAIL) và graphify update ."
+      ],
+      "touched_files": [
+        "app/fill/page.js",
+        "scripts/test-fill-save-print-regression.js"
+      ],
+      "test_results": "npm run test:fill-print => 7 PASS, 0 FAIL",
+      "next_action": "Mở /fill trên trình duyệt, bấm nút LƯU để xác nhận chỉ lưu dữ liệu vào CSDL và không bật hộp thoại in."
+    },
+    {
+      "id": "BUGFIX-019",
+      "title": "Mặc định chọn toàn bộ Đạt cho cột Conclusion / Kết luận ở tất cả 10 template FQC",
+      "status": "done",
+      "created": "2026-12-07",
+      "completed": "2026-12-07",
+      "root_cause": "scripts/seed-fqc-forms.js khởi tạo klField với default_value: '' và app/fill/page.js không mặc định 'Pass/Đạt' cho các trường kl_* khi tải template FQC mới; đồng thời components/FqcTestingForm.js chưa có helper getFqcConclusionFieldKeys() và nút chọn tất cả Đạt.",
+      "completed_steps": [
+        "Export getFqcConclusionFieldKeys(templateCode) và thêm nút 'Chọn tất cả Đạt' (checkAllConclusionPass) trong components/FqcTestingForm.js",
+        "Cập nhật app/fill/page.js mặc định 'Pass/Đạt' cho tất cả getFqcConclusionFieldKeys(tpl.code) khi mở template FQC mới",
+        "Cập nhật klField trong scripts/seed-fqc-forms.js dùng default_value: 'Pass/Đạt'",
+        "Thêm regression test scripts/test-conclusion-pass-regression.js (14 PASS, 0 FAIL) và script npm test:conclusion-pass; cập nhật assertion trong scripts/test-fill-save-print-regression.js",
+        "Chạy toàn bộ regression tests: test:conclusion-pass (14/14), test:fill-print (7/7), test:excel-kcs (23/23), test:footer-date (26/26), test:no-suffix (6/6)"
+      ],
+      "touched_files": [
+        "components/FqcTestingForm.js",
+        "app/fill/page.js",
+        "scripts/seed-fqc-forms.js",
+        "scripts/test-conclusion-pass-regression.js",
+        "scripts/test-fill-save-print-regression.js",
+        "package.json"
+      ],
+      "test_results": "npm run test:conclusion-pass => 14 PASS, 0 FAIL; npm run test:fill-print => 7 PASS, 0 FAIL; npm run test:excel-kcs => 23 PASS, 0 FAIL; npm run test:footer-date => 26 PASS, 0 FAIL; npm run test:no-suffix => 6 PASS, 0 FAIL",
+      "next_action": "Mở một template FQC bất kỳ tại /fill để xác nhận toàn bộ cột Kết luận đã được chọn Đạt sẵn và in/xuất DOCX hiển thị ☑ ở cột Pass/Đạt."
     }
   ],
-  "last_updated_utc": "2026-12-07T02:29:00Z",
+  "last_updated_utc": "2026-12-07T07:06:00Z",
   "notes": "DB có đủ 11 bảng. REDESIGN-001..004 đã hoàn thành và build pass (21/21). Live browser Visual QA chưa chạy."
 }
